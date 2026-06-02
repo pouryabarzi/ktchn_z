@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Search | Food & Chef Discovery</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>requireRole('customer');</script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+          </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Search and discover homemade food</h1>
+          <p class="subtitle">Customers can find dishes by cuisine, chef, dietary preferences, price, pickup window, or live kitchen status.</p>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Search features</h2>
+          <p>Search bar with filters lets customers narrow results quickly by cuisine, distance, availability, and dietary tags.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Platform fit</h2>
+          <p>The discovery experience is designed for customer pickup-first browsing and makes chef and menu visibility match the overall platform journey.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Chef spotlight</h2>
+          <p>Search results display chefs by first name, last name, and nickname for clearer kitchen discovery.</p>
+          <div id="search-chef-results" class="grid cards-row" style="margin-top: 16px;"></div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Result types</h2>
+          <p>Switch between dish results, chef profiles, and live kitchen streams so discovery stays flexible and relevant.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h3>Customer actions</h3>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Browse chef menus</li>
+            <li>Save favorites</li>
+            <li>Check pickup timing and optional delivery availability</li>
+            <li>Add items to the cart quickly</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const chefData = [
+      {
+        id: 'maya',
+        firstName: 'Maya',
+        lastName: 'Lee',
+        nickname: 'Chef Maya',
+        kitchen: 'Casa Maya',
+        location: 'Maple Street',
+        specialties: 'Vegetarian, bowls, Mediterranean'
+      },
+      {
+        id: 'marco',
+        firstName: 'Marco',
+        lastName: 'Rossi',
+        nickname: 'Chef Marco',
+        kitchen: 'Marco’s Kitchen',
+        location: 'Harbor Lane',
+        specialties: 'Italian, roasted plates, comfort food'
+      },
+      {
+        id: 'alia',
+        firstName: 'Alia',
+        lastName: 'Green',
+        nickname: 'Chef Alia',
+        kitchen: 'Alia’s Table',
+        location: 'Willow Avenue',
+        specialties: 'Vegan, brunch, desserts'
+      }
+    ];
+
+    function renderSearchChefResults() {
+      const resultContainer = document.getElementById('search-chef-results');
+      resultContainer.innerHTML = chefData.map(function(chef) {
+        const displayName = [chef.firstName, chef.lastName].filter(Boolean).join(' ');
+        const nicknameLine = chef.nickname ? '<p style="margin: 8px 0 0; color: var(--muted);"><strong>Nickname:</strong> ' + chef.nickname + '</p>' : '';
+        return '<article class="card">' +
+          '<div class="card-body">' +
+          '<h3>' + displayName + '</h3>' +
+          '<p style="color: var(--muted);">' + chef.kitchen + ' · ' + chef.location + '</p>' +
+          nicknameLine +
+          '<p style="margin: 12px 0 0; color: var(--muted);">' + chef.specialties + '</p>' +
+          '</div>' +
+          '</article>';
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      renderSearchChefResults();
+    });
+  </script>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z search experience for customers and food discovery.</p>
+    </div>
+  </footer>
+</body>
+</html>
+
+
+
+

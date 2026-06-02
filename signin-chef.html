@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Chef Sign In</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="signin.html">Choose role</a>
+          <a href="signup-chef.html">Chef sign up</a>
+          <a href="signup.html">Sign up / Sign in</a>
+          </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Chef sign in</h1>
+          <p class="subtitle">Returning chefs should sign in here. If you are new, create a chef account before continuing.</p>
+        </div>
+      </div>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>New chef?</h2>
+          <p>If you do not yet have a chef account, sign up now and then return here to log in.</p>
+          <p><a href="signup-chef.html">Create chef account</a></p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Access your chef account</h2>
+          <p>Sign in with your email and password to continue managing your kitchen and pickup-ready meals.</p>
+          <form id="chef-signin-form" style="display: grid; gap: 14px; margin-top: 14px;">
+            <label style="display:block;">
+              Email
+              <input type="email" name="email" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label style="display:block;">
+              Password
+              <input type="password" name="password" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <button type="submit" style="background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; width: 100%;">Sign In</button>
+          </form>
+          <div id="chef-signin-errors" style="display:none; margin-top: 18px; padding: 16px; background: #fff1f0; border: 1px solid #ffa39e; border-radius: 6px; color: #a8071a;"></div>
+          <p>Use your email and password to sign in and proceed to your chef experience.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Need a new chef account?</h2>
+          <p><a href="signup-chef.html">Create chef account</a></p>
+          <p><a href="chef-experience.html">Go to chef experience</a></p>
+          <p><a href="journey.html">View the chef journey map</a></p>
+          <p><a href="signin.html">Back to role selection</a></p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z chef sign in for a dedicated kitchen workflow.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('chef-signin-form').addEventListener('submit', function(event) {
+      event.preventDefault();
+      const form = this;
+      const email = form.elements['email'].value.trim();
+      const password = form.elements['password'].value;
+      const errorBox = document.getElementById('chef-signin-errors');
+
+      errorBox.style.display = 'none';
+      errorBox.innerHTML = '';
+
+      if (!email || !password) {
+        errorBox.innerHTML = '<strong>Email and password are required.</strong>';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      const user = authenticateUser(email, password, 'chef');
+      if (!user) {
+        errorBox.innerHTML = '<strong>Invalid email or password.</strong>';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      setUserLoggedIn(user);
+      window.location.href = 'chef-experience.html';
+    });
+  </script>
+</body>
+</html>
+
+
+
+

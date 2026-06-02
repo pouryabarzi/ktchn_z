@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Customer Sign Up</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="signup.html">Choose role</a>
+          <a href="signin-customer.html">Customer sign in</a>
+          <a href="signup.html">Sign up / Sign in</a>
+          </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Sign up as a customer</h1>
+          <p class="subtitle">Create a customer account and start ordering pickup-ready meals.</p>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Customer path</h2>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Register your account with your email or Google.</li>
+            <li>Save pickup preferences, delivery notes, and dietary filters.</li>
+            <li>Browse local kitchens by pickup windows and menu highlights.</li>
+            <li>Reserve meals, track preparation, and collect your order.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Finish registration</h2>
+          <p>To complete setup, choose a profile photo, favorite cuisines, and a preferred pickup location.</p>
+          <div id="switch-account-message" style="display:none; margin-bottom: 16px; padding: 14px; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 6px; color: #1d4ed8;"></div>
+          <form id="customer-signup-form" style="display: grid; gap: 14px; margin-top: 14px;">
+            <label style="display:block;">
+              Full name
+              <input type="text" name="name" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label style="display:block;">
+              Email
+              <input type="email" name="email" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label style="display:block;">
+              Password
+              <input id="customer-password" type="password" name="password" required minlength="8" placeholder="At least 8 chars, upper/lower, number" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label style="display:block;">
+              Confirm password
+              <input id="customer-confirm-password" type="password" name="confirmPassword" required minlength="8" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <p id="customer-password-hint" style="margin: 0; color: #555; font-size: 13px;">Password must be at least 8 characters and include uppercase, lowercase, and a number.</p>
+            <label style="display:block;">
+              Preferred pickup location
+              <input type="text" name="pickupLocation" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label style="display:block;">
+              Dietary notes
+              <input type="text" name="dietaryNotes" placeholder="e.g. vegetarian, no nuts" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <button type="submit" style="background: var(--primary); color: white; border: none; padding: 12px 20px; border-radius: 4px; cursor: pointer; font-size: 14px;">Complete Customer Sign Up</button>
+          </form>
+          <div id="customer-signup-errors" style="display:none; margin-top: 18px; padding: 16px; background: #fff1f0; border: 1px solid #ffa39e; border-radius: 6px; color: #a8071a;"></div>
+          <div id="customer-signup-confirmation" style="display:none; margin-top: 18px; padding: 16px; background: #e6f7ff; border: 1px solid #91d5ff; border-radius: 6px; color: #0c5460;">
+            <p><strong>Customer account created successfully.</strong></p>
+            <p>Redirecting you to profile setup next...</p>
+          </div>
+          <p style="margin-top: 18px;"><a href="signin-customer.html">Already have an account? Sign in</a></p>
+          <p>After signing up, you will be taken to the customer experience page.</p>
+          <p><a href="journey.html">See the customer journey map</a></p>
+          <p><a href="signup.html">Back to role selection</a></p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z customer onboarding and pickup-first ordering.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('customer-signup-form').addEventListener('submit', function(event) {
+      event.preventDefault();
+      const form = this;
+      const errors = [];
+      const name = form.elements['name'].value.trim();
+      const email = form.elements['email'].value.trim();
+      const password = form.elements['password'].value;
+      const confirmPassword = form.elements['confirmPassword'].value;
+      const pickupLocation = form.elements['pickupLocation'].value.trim();
+      const dietaryNotes = form.elements['dietaryNotes'].value.trim();
+      const errorBox = document.getElementById('customer-signup-errors');
+
+      errorBox.style.display = 'none';
+      errorBox.innerHTML = '';
+
+      if (!name) {
+        errors.push('Full name is required.');
+      }
+      if (!email) {
+        errors.push('Email is required.');
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errors.push('Email must be a valid email address.');
+      }
+      if (!password) {
+        errors.push('Password is required.');
+      } else if (password.length < 8) {
+        errors.push('Password must be at least 8 characters long.');
+      } else if (!(/[A-Z]/.test(password) && /[a-z]/.test(password) && /[0-9]/.test(password))) {
+        errors.push('Password must include uppercase, lowercase, and a number.');
+      }
+      if (password !== confirmPassword) {
+        errors.push('Password and confirmation must match.');
+      }
+      if (!pickupLocation) {
+        errors.push('Preferred pickup location is required.');
+      }
+
+      if (errors.length) {
+        errorBox.innerHTML = '<strong>Please fix the following issues:</strong><ul style="margin-top: 8px; padding-left: 20px;">' + errors.map(function(message) {
+          return '<li>' + message + '</li>';
+        }).join('') + '</ul>';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      const result = registerUser({
+        role: 'customer',
+        email: email,
+        password: password,
+        name: name,
+        profile: {
+          pickupLocation: pickupLocation,
+          dietaryNotes: dietaryNotes
+        }
+      });
+
+      if (!result.success) {
+        errorBox.innerHTML = '<strong>Account registration failed:</strong><p style="margin-top: 8px;">' + result.message + '</p>';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      document.getElementById('customer-signup-confirmation').style.display = 'block';
+      this.querySelector('button[type="submit"]').disabled = true;
+      setTimeout(function() {
+        window.location.href = 'customer-profile.html';
+      }, 1800);
+    });
+
+    function updateCustomerPasswordHint() {
+      const password = document.getElementById('customer-password').value;
+      const confirmPassword = document.getElementById('customer-confirm-password').value;
+      const hint = document.getElementById('customer-password-hint');
+      const strong = /[A-Z]/.test(password) && /[a-z]/.test(password) && /[0-9]/.test(password) && password.length >= 8;
+      if (!password) {
+        hint.textContent = 'Password must be at least 8 characters and include uppercase, lowercase, and a number.';
+      } else if (!strong) {
+        hint.textContent = 'Weak password: add uppercase, lowercase, and a number.';
+      } else if (confirmPassword && password !== confirmPassword) {
+        hint.textContent = 'Passwords do not match yet.';
+      } else {
+        hint.textContent = 'Strong password. Passwords match.';
+      }
+      hint.style.color = strong ? (password === confirmPassword || !confirmPassword ? '#099' : '#d97706') : '#a8071a';
+    }
+
+    document.getElementById('customer-password').addEventListener('input', updateCustomerPasswordHint);
+    document.getElementById('customer-confirm-password').addEventListener('input', updateCustomerPasswordHint);
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const params = new URLSearchParams(window.location.search);
+      const email = params.get('email');
+      const isSwitch = params.get('switch') === 'true';
+      if (email) {
+        const emailInput = document.querySelector('[name=email]');
+        if (emailInput) {
+          emailInput.value = email;
+          if (isSwitch) {
+            emailInput.disabled = true;
+            const hiddenEmail = document.createElement('input');
+            hiddenEmail.type = 'hidden';
+            hiddenEmail.name = 'email';
+            hiddenEmail.value = email;
+            emailInput.closest('form').appendChild(hiddenEmail);
+            const message = document.getElementById('switch-account-message');
+            if (message) {
+              message.textContent = 'Switching this account to customer mode. Complete the customer registration to finish onboarding.';
+              message.style.display = 'block';
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+
+

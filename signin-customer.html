@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Customer Sign In</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="signin.html">Choose role</a>
+          <a href="signup-customer.html">Customer sign up</a>
+          <a href="signup.html">Sign up / Sign in</a>
+          </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Customer sign in</h1>
+          <p class="subtitle">Return to your customer account to manage orders and pickup satisfaction.</p>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Access your customer account</h2>
+          <p>Sign in with your email and password to continue browsing kitchens and managing pickups.</p>
+          <form id="customer-signin-form" style="display: grid; gap: 14px; margin-top: 14px;">
+            <label style="display:block;">
+              Email
+              <input type="email" name="email" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label style="display:block;">
+              Password
+              <input type="password" name="password" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <button type="submit" style="background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; width: 100%;">Sign In</button>
+          </form>
+          <div id="customer-signin-errors" style="display:none; margin-top: 18px; padding: 16px; background: #fff1f0; border: 1px solid #ffa39e; border-radius: 6px; color: #a8071a;"></div>
+          <p>Use your email and password to sign in and proceed to your customer experience.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Need a new customer account?</h2>
+          <p><a href="signup-customer.html">Create customer account</a></p>
+          <p><a href="customer-experience.html">Go to customer experience</a></p>
+          <p><a href="journey.html">View the customer journey map</a></p>
+          <p><a href="signin.html">Back to role selection</a></p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z customer sign in for a focused ordering experience.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('customer-signin-form').addEventListener('submit', function(event) {
+      event.preventDefault();
+      const form = this;
+      const email = form.elements['email'].value.trim();
+      const password = form.elements['password'].value;
+      const errorBox = document.getElementById('customer-signin-errors');
+
+      errorBox.style.display = 'none';
+      errorBox.innerHTML = '';
+
+      if (!email || !password) {
+        errorBox.innerHTML = '<strong>Email and password are required.</strong>';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      const user = authenticateUser(email, password, 'customer');
+      if (!user) {
+        errorBox.innerHTML = '<strong>Invalid email or password.</strong>';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      setUserLoggedIn(user);
+      window.location.href = 'customer-experience.html';
+    });
+  </script>
+</body>
+</html>
+
+
+
+

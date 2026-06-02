@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Chef Experience</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>requireRole('chef');</script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+          </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Chef experience</h1>
+          <p class="subtitle">A pickup-first chef workflow designed for home kitchen operators who want clear order handling, strong customer handoff, and optional delivery.</p>
+        </div>
+        <div style="display: grid; gap: 12px; align-items: end; text-align: right;">
+          <span class="badge">Chef-only</span>
+          <button type="button" onclick="switchAccountToRole('customer')" style="background: #1d4ed8; color: white; border: none; padding: 10px 16px; border-radius: 999px; cursor: pointer; font-size: 14px;">Switch to customer mode</button>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Why this path</h2>
+          <p>ktchn-z separates chef operations from customer ordering. Chefs focus on kitchen setup, pickup-ready menus, order management, and reliable handoffs, while delivery remains optional.</p>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Start with your own kitchen identity and pickup availability.</li>
+            <li>Publish dishes built for predictable home pickup fulfillment.</li>
+            <li>Manage incoming orders with clear preparation status.</li>
+            <li>Execute smooth pickups and grow repeat demand.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Platform coverage</h2>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Chef account and kitchen registration</li>
+            <li>Pickup window setup and menu publishing</li>
+            <li>Order acceptance, preparation tracking, and customer communication</li>
+            <li>Pickup handoff execution and optional delivery control</li>
+            <li>Performance feedback and repeat customer growth</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>How to use this page</h2>
+          <p>This chef journey is for kitchen operators who want pickup-first order management and optional delivery control.</p>
+          <p>If you're starting fresh, begin at <a href="signup-chef.html">chef signup</a>. Returning chefs should use <a href="signin-chef.html">chef sign in</a> to resume this workflow.</p>
+          <p>If you came here by mistake, return to <a href="signup.html">role selection</a>.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Step 1: Configure your kitchen</h2>
+          <p>Define your kitchen brand, pickup window schedule, and service expectations. Customers should know exactly when meals are ready and where to collect them.</p>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Kitchen name, profile, and kitchen story</li>
+            <li>Pickup windows, operating days, and service radius</li>
+            <li>Food safety notes and kitchen instructions</li>
+            <li>Clear directions for arrivals and pickups</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Step 2: Build pickup-ready menus</h2>
+          <p>Create menu items with consistent preparation and clear customer-facing details. Pickup-ready menus reduce confusion and improve kitchen reliability.</p>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Dish description, ingredients, and dietary tags</li>
+            <li>Pickup-ready time, portion size, and availability</li>
+            <li>Price, quantity limits, and add-ons if needed</li>
+            <li>Highlight what makes your kitchen special</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Step 3: Manage orders clearly</h2>
+          <p>Accept orders quickly, update status, and communicate with customers. A well-managed order flow keeps customers confident and helps your kitchen stay on schedule.</p>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Receive new order alerts and confirm pickups</li>
+            <li>Update statuses: confirmed, preparing, ready</li>
+            <li>Communicate changes before pickup windows begin</li>
+            <li>Adjust quantities or availability when needed</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Step 4: Deliver on pickup</h2>
+          <p>Prepare every order for an efficient handoff. Pickup-first consistency helps customers return and makes your kitchen dependable.</p>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Package orders clearly with labels and pickup details</li>
+            <li>Keep a tidy handoff area and follow arrival instructions</li>
+            <li>Confirm every order to the right customer</li>
+            <li>Collect feedback and log completed pickups</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Step 5: Grow with feedback</h2>
+          <p>Use customer ratings, repeat orders, and menu performance to refine your kitchen. The stronger your pickup-first reputation, the more customers trust your meals.</p>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Review customer ratings and comments</li>
+            <li>Refine menu items based on demand and prep ease</li>
+            <li>Keep pickup windows accurate and easy to follow</li>
+            <li>Share your kitchen�s specialties and reliability</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Next steps for chefs</h2>
+          <p>From here, chefs move into kitchen management, order execution, and performance optimization.</p>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Update your profile and menu ? <a href="chef-profile.html">Chef profile</a></li>
+            <li>Monitor orders and pickup readiness ? <a href="chef-dashboard.html">Chef dashboard</a></li>
+            <li>Manage daily pickup flow ? <a href="orders.html">Orders</a></li>
+            <li>Keep your kitchen visible to customers ? <a href="search-results.html">Search discovery</a></li>
+          </ul>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z chef experience page for kitchen operators and business growth.</p>
+    </div>
+  </footer>
+</body>
+</html>
+
+
+
+

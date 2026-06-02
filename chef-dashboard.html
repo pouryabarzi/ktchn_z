@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Chef Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>requireRole('chef');</script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+          </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Chef dashboard</h1>
+          <p class="subtitle">A chef-only control center for managing orders, menus, pickup readiness, and kitchen performance.</p>
+        </div>
+        <span class="badge">Chef-dashboard</span>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Dashboard purpose</h2>
+          <p>This dashboard is your chef command center: it helps you keep orders moving, menus accurate, and pickup experiences reliable.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Platform fit</h2>
+          <p>The chef dashboard is the operational counterpart to the customer journey, giving chefs the tools to deliver on the pickup-first promise.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Step 1: Monitor incoming orders</h2>
+          <p>See new orders as they arrive, review order details quickly, and accept or start preparation without delay.</p>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Review order contents and pickup time</li>
+            <li>Confirm availability and inventory</li>
+            <li>Accept orders and move them into preparation</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Step 2: Manage preparation status</h2>
+          <p>Update each order�s progress from received to preparing to ready so customers know when to arrive.</p>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Mark orders as preparing</li>
+            <li>Set expected ready times if delays occur</li>
+            <li>Mark orders as ready for pickup</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Step 3: Manage menu updates</h2>
+          <p>Keep your menu fresh and accurate by editing dishes, changing availability, and updating daily pickup-ready slots.</p>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Edit dish descriptions and pricing</li>
+            <li>Update inventory and availability for each pickup slot</li>
+            <li>Remove sold-out items quickly</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Step 4: Track performance</h2>
+          <p>Measure kitchen success with order volume, average pickup preparation time, and customer feedback.</p>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>View completed orders and earnings</li>
+            <li>Watch average preparation and pickup times</li>
+            <li>Review customer ratings and comments</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Step 5: Optimize pickup operations</h2>
+          <p>Use dashboard insights to make pickup smoother, adjust kitchen capacity, and keep customers returning.</p>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Update pickup windows based on demand</li>
+            <li>Simplify prep duties for busy periods</li>
+            <li>Set expectations clearly on the menu and dashboard</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z chef dashboard for kitchen operators.</p>
+    </div>
+  </footer>
+</body>
+</html>
+
+
+
+

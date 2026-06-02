@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Customer Profile Setup</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>requireRole('customer');</script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard-panel">
+      <div class="section-head" style="display: grid; gap: 12px;">
+        <div>
+          <h1 class="page-title">Complete your customer profile</h1>
+          <p class="subtitle">Tell us more so ktchn-z can personalize meal discovery, pickup suggestions, and favorites.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+          <span class="badge">Profile setup</span>
+          <button type="button" onclick="switchAccountToRole('chef')" style="background: #1d4ed8; color: white; border: none; padding: 10px 16px; border-radius: 999px; cursor: pointer; font-size: 14px;">Switch to chef account</button>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Profile details</h2>
+          <p>Save your favorite cuisines, pickup preferences, and a profile photo so the platform remembers your taste.</p>
+          <form id="customer-profile-form" style="display: grid; gap: 14px; margin-top: 18px;">
+            <label>
+              Email
+              <input id="customer-profile-email" type="email" disabled style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px; background: rgba(255,255,255,0.05); color: var(--text);" />
+            </label>
+            <label>
+              Profile photo URL
+              <input type="url" name="photoUrl" placeholder="Optional image URL" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label>
+              Favorite cuisines
+              <input type="text" name="favoriteCuisines" placeholder="e.g. Thai, vegan, comfort food" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label>
+              Dietary preferences
+              <input type="text" name="dietaryPreferences" placeholder="e.g. vegetarian, no nuts" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label>
+              Pickup notes
+              <textarea name="pickupNotes" rows="4" placeholder="Any pickup details or access instructions" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px; background: rgba(255,255,255,0.05); color: var(--text);"></textarea>
+            </label>
+            <button type="submit" style="background: var(--primary); color: white; border: none; padding: 14px 20px; border-radius: 4px; cursor: pointer; font-size: 14px;">Save profile and continue</button>
+          </form>
+          <div id="customer-profile-errors" style="display:none; margin-top: 18px; padding: 16px; background: #fff1f0; border: 1px solid #ffa39e; border-radius: 6px; color: #a8071a;"></div>
+          <div id="customer-profile-success" style="display:none; margin-top: 18px; padding: 16px; background: #e6f7ff; border: 1px solid #91d5ff; border-radius: 6px; color: #0c5460;">
+            <p><strong>Profile saved successfully.</strong></p>
+            <p>Taking you to the main platform now...</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Purchase history</h2>
+          <p>See your previous meal purchases, when you ordered them, and the chef you bought from.</p>
+          <div id="customer-history" style="margin-top: 16px;"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z customer profile creation helps personalize your platform experience.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const user = getCurrentUser();
+      if (user) {
+        document.getElementById('customer-profile-email').value = user.email || '';
+      }
+      const account = getCurrentUserAccount();
+      if (account && account.profile) {
+        document.querySelector('[name=photoUrl]').value = account.profile.photoUrl || '';
+        document.querySelector('[name=favoriteCuisines]').value = account.profile.favoriteCuisines || '';
+        document.querySelector('[name=dietaryPreferences]').value = account.profile.dietaryPreferences || '';
+        document.querySelector('[name=pickupNotes]').value = account.profile.pickupNotes || '';
+      }
+    });
+
+    document.getElementById('customer-profile-form').addEventListener('submit', function(event) {
+      event.preventDefault();
+      const profile = {
+        photoUrl: this.elements['photoUrl'].value.trim(),
+        favoriteCuisines: this.elements['favoriteCuisines'].value.trim(),
+        dietaryPreferences: this.elements['dietaryPreferences'].value.trim(),
+        pickupNotes: this.elements['pickupNotes'].value.trim()
+      };
+      const errorBox = document.getElementById('customer-profile-errors');
+      errorBox.style.display = 'none';
+      errorBox.innerHTML = '';
+
+      const result = updateCurrentUserProfile(profile);
+      if (!result.success) {
+        errorBox.innerHTML = '<strong>Profile save failed:</strong><p style="margin-top: 8px;">' + result.message + '</p>';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      document.getElementById('customer-profile-success').style.display = 'block';
+      this.querySelector('button[type="submit"]').disabled = true;
+      setTimeout(function() {
+        window.location.href = 'customer-experience.html';
+      }, 1800);
+    });
+
+    function renderCustomerHistory() {
+      const historyContainer = document.getElementById('customer-history');
+      const orders = getCurrentUserOrders();
+      if (!orders.length) {
+        historyContainer.innerHTML = '<p style="color: var(--muted);">You have no past purchases yet. Explore chefs and place your first order to see it here.</p>';
+        return;
+      }
+      historyContainer.innerHTML = orders.map(function(order) {
+        const purchasedAt = new Date(order.purchasedAt);
+        const dateLabel = purchasedAt.toLocaleDateString();
+        const timeLabel = purchasedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const itemList = order.items.map(function(item) {
+          return '<li>' + item.title + ' <strong>' + item.price + '</strong></li>';
+        }).join('');
+        const chefLabel = order.chefNickname || order.chefName || order.chefId || 'Unknown chef';
+        return '<article class="card" style="padding: 18px; margin-bottom: 14px;">' +
+          '<div style="display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center;">' +
+          '<a href="chef-profile.html?chef=' + order.chefId + '" style="display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: rgba(0,0,0,0.05); text-decoration: none; color: inherit; font-weight: 700;">' +
+          '<span>' + (order.chefNickname ? order.chefNickname.charAt(0) : (order.chefName ? order.chefName.charAt(0) : '?')) + '</span>' +
+          '</a>' +
+          '<div>' +
+          '<h3 style="margin:0;">' + chefLabel + '</h3>' +
+          '<p style="margin: 4px 0; color: var(--muted);">Purchased on ' + dateLabel + ' at ' + timeLabel + '</p>' +
+          '<ul style="margin: 8px 0 0 18px; padding: 0; color: var(--muted);">' + itemList + '</ul>' +
+          '</div>' +
+          '</div>' +
+          '</article>';
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const user = getCurrentUser();
+      if (user) {
+        document.getElementById('customer-profile-email').value = user.email || '';
+      }
+      const account = getCurrentUserAccount();
+      if (account && account.profile) {
+        document.querySelector('[name=photoUrl]').value = account.profile.photoUrl || '';
+        document.querySelector('[name=favoriteCuisines]').value = account.profile.favoriteCuisines || '';
+        document.querySelector('[name=dietaryPreferences]').value = account.profile.dietaryPreferences || '';
+        document.querySelector('[name=pickupNotes]').value = account.profile.pickupNotes || '';
+      }
+      renderCustomerHistory();
+    });
+  </script>
+</body>
+</html>

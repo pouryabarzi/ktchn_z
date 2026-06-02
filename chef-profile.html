@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Chef Profile</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>requireAuth();</script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard-panel">
+      <div class="section-head" style="display: grid; gap: 12px;">
+        <div>
+          <h1 class="page-title" id="chef-page-title">Chef profile</h1>
+          <p class="subtitle" id="chef-page-subtitle">A chef page that highlights the kitchen, chef photo, and menu for customers to order.</p>
+        </div>
+        <button type="button" onclick="switchAccountToRole('customer')" style="background: #1d4ed8; color: white; border: none; padding: 10px 16px; border-radius: 999px; cursor: pointer; font-size: 14px; justify-self: end;">Switch to customer account</button>
+      </div>
+
+      <article class="card" style="padding: 0; overflow: hidden;">
+        <div class="chef-detail-grid" style="display: grid; grid-template-columns: 1.8fr 1fr; gap: 24px; padding: 24px;">
+          <div class="chef-bio">
+            <span class="badge">Chef profile</span>
+            <div style="margin-top: 18px; display: grid; gap: 10px;">
+              <p><strong>First name:</strong> <span id="chef-first-name"></span></p>
+              <p><strong>Last name:</strong> <span id="chef-last-name"></span></p>
+              <p id="chef-nickname-line"><strong>Chef nickname:</strong> <span id="chef-nickname"></span></p>
+            </div>
+            <p id="chef-description" style="margin-top: 14px; color: var(--muted);">Chef bio and kitchen story will appear here for customers to learn more about the chef.</p>
+            <div id="chef-favorite-action" style="margin-top: 18px;"></div>
+            <div style="margin-top: 18px; display: grid; gap: 14px;">
+              <p><strong>Kitchen:</strong> <span id="chef-kitchen"></span></p>
+              <p><strong>Location:</strong> <span id="chef-location"></span></p>
+              <p><strong>Specialties:</strong> <span id="chef-specialties"></span></p>
+              <p id="chef-pickup"></p>
+            </div>
+          </div>
+          <div class="chef-photo-wrap" style="display: flex; justify-content: flex-end; align-items: start;">
+            <img id="chef-photo" src="https://via.placeholder.com/260x260?text=Chef" alt="Chef photo" style="width: 100%; max-width: 300px; height: auto; border-radius: 24px; object-fit: cover; border: 1px solid rgba(255,255,255,0.12);" />
+          </div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Chef menu</h2>
+          <p>Choose any dish below and add it to your cart directly from the chef page.</p>
+          <div id="chef-menu" style="display: grid; gap: 18px; margin-top: 18px;"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z chef page for customers to browse meals and add items to their cart.</p>
+    </div>
+  </footer>
+
+  <script>
+    const chefData = [
+      {
+        id: 'maya',
+        firstName: 'Maya',
+        lastName: 'Lee',
+        nickname: 'Chef Maya',
+        kitchen: 'Casa Maya',
+        location: 'Maple Street',
+        bio: 'Maya cooks seasonal vegetarian meals with bold spices and fresh local produce.',
+        specialties: 'Vegetarian, bowls, Mediterranean',
+        image: 'https://images.unsplash.com/photo-1524978007035-d9792e7202b8?auto=format&fit=crop&w=500&q=80',
+        pickupDetails: 'Pickup available curbside between 12pm and 3pm.',
+        menu: [
+          { id: 'm1', title: 'Spiced chickpea bowl', price: '$14', description: 'Roasted chickpeas, greens, and lemon tahini dressing.' },
+          { id: 'm2', title: 'Mushroom shawarma wrap', price: '$13', description: 'Savory mushroom strips with pickled onions and tahini sauce.' }
+        ]
+      },
+      {
+        id: 'marco',
+        firstName: 'Marco',
+        lastName: 'Rossi',
+        nickname: 'Chef Marco',
+        kitchen: 'Marco’s Kitchen',
+        location: 'Harbor Lane',
+        bio: 'Marco brings Italian comfort to pickup with herby roasted proteins and soulful sides.',
+        specialties: 'Italian, roasted plates, comfort food',
+        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=500&q=80',
+        pickupDetails: 'Order by 1pm for same-day pickup after 4pm.',
+        menu: [
+          { id: 'm3', title: 'Herb roasted chicken', price: '$18', description: 'Juicy chicken paired with roasted seasonal vegetables.' },
+          { id: 'm4', title: 'Pasta al limone', price: '$16', description: 'Creamy lemon pasta with basil and parmesan.' }
+        ]
+      },
+      {
+        id: 'alia',
+        firstName: 'Alia',
+        lastName: 'Green',
+        nickname: 'Chef Alia',
+        kitchen: 'Alia’s Table',
+        location: 'Willow Avenue',
+        bio: 'Alia creates vegan breakfast and brunch items that are both vibrant and satisfying.',
+        specialties: 'Vegan, brunch, desserts',
+        image: 'https://images.unsplash.com/photo-1512058564366-c9e6cbdfbd6a?auto=format&fit=crop&w=500&q=80',
+        pickupDetails: 'Pickup available from 9am to 1pm daily.',
+        menu: [
+          { id: 'm5', title: 'Vegan breakfast stack', price: '$12', description: 'Fluffy pancakes topped with berry compote and nut butter.' },
+          { id: 'm6', title: 'Tofu scramble wrap', price: '$11', description: 'Herb tofu, roasted peppers and avocado in a warm wrap.' }
+        ]
+      }
+    ];
+
+    function getQueryParam(name) {
+      const params = new URLSearchParams(window.location.search);
+      return params.get(name);
+    }
+
+    function renderChefProfile() {
+      const id = getQueryParam('chef') || 'maya';
+      const chef = chefData.find(function(item) { return item.id === id; }) || chefData[0];
+      const firstName = chef.firstName || '';
+      const lastName = chef.lastName || '';
+      const nickname = chef.nickname || '';
+      document.getElementById('chef-first-name').textContent = firstName;
+      document.getElementById('chef-last-name').textContent = lastName;
+      const nicknameLine = document.getElementById('chef-nickname-line');
+      if (nickname) {
+        document.getElementById('chef-nickname').textContent = nickname;
+        nicknameLine.style.display = 'block';
+      } else {
+        nicknameLine.style.display = 'none';
+      }
+      document.getElementById('chef-description').textContent = chef.bio;
+      document.getElementById('chef-kitchen').textContent = chef.kitchen;
+      document.getElementById('chef-location').textContent = chef.location;
+      document.getElementById('chef-specialties').textContent = chef.specialties;
+      document.getElementById('chef-pickup').textContent = chef.pickupDetails;
+      document.getElementById('chef-photo').src = chef.image;
+      const menu = document.getElementById('chef-menu');
+      menu.innerHTML = chef.menu.map(function(item) {
+        return `
+          <article class="card" style="padding: 18px;">
+            <div class="card-body">
+              <h3>${item.title}</h3>
+              <p style="margin: 10px 0; color: var(--muted);">${item.description}</p>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <span><strong>${item.price}</strong></span>
+                <button type="button" onclick="handleAddToCart('${chef.id}','${item.id}','${item.title}','${item.price}')">Add to cart</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+      updateChefFavoriteAction(chef.id);
+    }
+
+    function handleAddToCart(chefId, itemId, itemTitle, itemPrice) {
+      const item = {
+        chefId: chefId,
+        id: itemId,
+        title: itemTitle,
+        price: itemPrice,
+        addedAt: new Date().toISOString()
+      };
+      addToCart(item);
+      alert(itemTitle + ' added to cart');
+    }
+
+    function updateChefFavoriteAction(chefId) {
+      const favoriteButton = document.getElementById('chef-favorite-button');
+      const favorites = getCurrentUserFavoriteChefs();
+      const isFavorite = favorites.includes(chefId);
+      favoriteButton.innerHTML = '<button type="button" style="background: ' + (isFavorite ? '#f59e0b' : '#2563eb') + '; color: white; border: none; padding: 12px 18px; border-radius: 8px; cursor: pointer;">' +
+        (isFavorite ? 'Remove from favorites' : 'Add to favorites') + '</button>';
+      favoriteButton.querySelector('button').onclick = function(event) {
+        event.preventDefault();
+        const updatedFavorites = isFavorite ? favorites.filter(function(id) { return id !== chefId; }) : favorites.concat([chefId]);
+        setCurrentUserFavoriteChefs(updatedFavorites);
+        updateChefFavoriteAction(chefId);
+      };
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      renderChefProfile();
+    });
+  </script>
+</body>
+</html>
+
+
+
+
