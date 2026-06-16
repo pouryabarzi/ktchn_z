@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Customer Profile Setup</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>
+    requireRole('customer');
+    if (isProfileComplete(getCurrentUserAccount())) {
+      window.location.href = getRoleExperiencePage('customer');
+    }
+  </script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard-panel">
+      <div class="section-head" style="display: grid; gap: 12px;">
+        <div>
+          <h1 class="page-title">Complete your customer profile</h1>
+          <p class="subtitle">Tell us more so ktchn-z can personalize meal discovery, pickup suggestions, and favorites.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+          <span class="badge">Profile setup</span>
+          <button type="button" onclick="switchAccountToRole('chef')" style="background: #1d4ed8; color: white; border: none; padding: 10px 16px; border-radius: 999px; cursor: pointer; font-size: 14px;">Switch to chef account</button>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Your customer profile</h2>
+          <div id="profile-summary" style="display:grid; gap:16px; margin-top:18px;">
+            <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:center;">
+              <img id="summary-photo" src="https://via.placeholder.com/140?text=Profile" alt="Profile photo" style="width:120px; height:120px; border-radius:24px; object-fit:cover; border:1px solid rgba(0,0,0,0.08);" />
+              <div style="display:grid; gap:8px; min-width:200px;">
+                <div>
+                  <p style="margin:0; color:#6b7280;">Username</p>
+                  <p id="summary-username" style="margin:4px 0 0; font-weight:700;"></p>
+                </div>
+                <div>
+                  <p style="margin:0; color:#6b7280;">Member since</p>
+                  <p id="summary-member-since" style="margin:4px 0 0;"></p>
+                </div>
+              </div>
+            </div>
+            <div style="display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+              <div style="background:#f8fafc; border-radius:12px; padding:14px;">
+                <p style="margin:0 0 6px; color:#6b7280;">Total orders</p>
+                <p id="summary-orders" style="margin:0; font-weight:700;"></p>
+              </div>
+              <div style="background:#f8fafc; border-radius:12px; padding:14px;">
+                <p style="margin:0 0 6px; color:#6b7280;">Reviews written</p>
+                <p id="summary-reviews" style="margin:0; font-weight:700;"></p>
+              </div>
+              <div style="background:#f8fafc; border-radius:12px; padding:14px;">
+                <p style="margin:0 0 6px; color:#6b7280;">Favorite chefs</p>
+                <p id="summary-favorite-chefs" style="margin:0; font-weight:700;"></p>
+              </div>
+            </div>
+            <div style="display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+              <div style="background:#f8fafc; border-radius:12px; padding:14px;">
+                <p style="margin:0 0 6px; color:#6b7280;">Saved addresses</p>
+                <p id="summary-addresses" style="margin:0; font-weight:700;"></p>
+              </div>
+              <div style="background:#f8fafc; border-radius:12px; padding:14px;">
+                <p style="margin:0 0 6px; color:#6b7280;">Payment methods</p>
+                <p id="summary-payments" style="margin:0; font-weight:700;"></p>
+              </div>
+            </div>
+            <div style="background:#f8fafc; border-radius:12px; padding:14px;">
+              <p style="margin:0 0 6px; color:#6b7280;">Dietary preferences</p>
+              <p id="summary-dietary" style="margin:0; font-weight:700;"></p>
+            </div>
+            <div id="summary-favorite-chefs-list" style="display:grid; gap:8px;"></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Profile details</h2>
+          <p>Save your favorite cuisines, pickup preferences, and a profile photo so the platform remembers your taste.</p>
+          <form id="customer-profile-form" style="display: grid; gap: 14px; margin-top: 18px;">
+            <label>
+              Email
+              <input id="customer-profile-email" type="email" disabled style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px; background: rgba(255,255,255,0.05); color: var(--text);" />
+            </label>
+            <label>
+              First name
+              <input type="text" name="firstName" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label>
+              Last name
+              <input type="text" name="lastName" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label>
+              Username
+              <input type="text" name="username" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label>
+              Phone number
+              <input type="tel" name="phoneNumber" required placeholder="e.g. +1 555 123 4567" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label>
+              Profile photo upload
+              <input id="customer-profile-photo-file" type="file" accept="image/*" capture="environment" style="width:100%; margin-top: 6px;" />
+            </label>
+            <label>
+              Or profile photo URL
+              <input type="url" name="photoUrl" placeholder="Optional image URL" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <div id="customer-profile-photo-preview" style="margin-top: 12px;"></div>
+            <fieldset style="border: 1px solid #ccc; border-radius: 8px; padding: 14px;">
+              <legend>Primary address</legend>
+              <label style="display:block; margin-top: 10px;">
+                Street address
+                <input type="text" name="street" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block; margin-top: 10px;">
+                Apartment / suite
+                <input type="text" name="apartment" placeholder="Optional" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block; margin-top: 10px;">
+                City
+                <input type="text" name="city" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block; margin-top: 10px;">
+                State
+                <input type="text" name="state" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block; margin-top: 10px;">
+                ZIP code
+                <input type="text" name="zip" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <div style="display:flex; justify-content:space-between; gap:10px; margin-top: 12px; align-items:center;">
+                <span style="color:#555;">Use your current location to help fill address details.</span>
+                <button type="button" id="customer-fill-location" style="background: #10b981; color: white; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer;">Current location</button>
+              </div>
+              <p id="customer-location-feedback" style="margin-top: 8px; color: #555;"></p>
+            </fieldset>
+            <fieldset style="border: 1px solid #ccc; border-radius: 8px; padding: 14px;">
+              <legend>Dietary preferences</legend>
+              <p style="margin:0 0 10px 0; color:#555;">Used to personalize recommendations and match chef menu dietary tags.</p>
+              <div style="display:grid; gap: 10px;">
+                <label><input type="checkbox" name="dietaryPreferences" value="Vegan" /> Vegan</label>
+                <label><input type="checkbox" name="dietaryPreferences" value="Vegetarian" /> Vegetarian</label>
+                <label><input type="checkbox" name="dietaryPreferences" value="Gluten-Free" /> Gluten-Free</label>
+                <label><input type="checkbox" name="dietaryPreferences" value="Dairy-Free" /> Dairy-Free</label>
+                <label><input type="checkbox" name="dietaryPreferences" value="Halal" /> Halal</label>
+                <label><input type="checkbox" name="dietaryPreferences" value="Kosher" /> Kosher</label>
+                <label><input type="checkbox" name="dietaryPreferences" value="Keto" /> Keto</label>
+                <label><input type="checkbox" name="dietaryPreferences" value="Low-Carb" /> Low-Carb</label>
+              </div>
+            </fieldset>
+            <fieldset style="border: 1px solid #ccc; border-radius: 8px; padding: 14px;">
+              <legend>Notification preferences</legend>
+              <div style="display:grid; gap: 10px; margin-top: 10px;">
+                <label><input type="checkbox" name="notifyPush" /> Push notifications</label>
+                <label><input type="checkbox" name="notifySms" /> SMS</label>
+                <label><input type="checkbox" name="notifyEmail" /> Email</label>
+              </div>
+            </fieldset>
+            <label>
+              Favorite cuisines
+              <input type="text" name="favoriteCuisines" placeholder="e.g. Thai, vegan, comfort food" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label>
+              Pickup notes
+              <textarea name="pickupNotes" rows="4" placeholder="Any pickup details or access instructions" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px; background: rgba(255,255,255,0.05); color: var(--text);"></textarea>
+            </label>
+            <button type="submit" style="background: var(--primary); color: white; border: none; padding: 14px 20px; border-radius: 4px; cursor: pointer; font-size: 14px;">Save profile and continue</button>
+          </form>
+          <div id="customer-profile-errors" style="display:none; margin-top: 18px; padding: 16px; background: #fff1f0; border: 1px solid #ffa39e; border-radius: 6px; color: #a8071a;"></div>
+          <div id="customer-profile-success" style="display:none; margin-top: 18px; padding: 16px; background: #e6f7ff; border: 1px solid #91d5ff; border-radius: 6px; color: #0c5460;">
+            <p><strong>Profile saved successfully.</strong></p>
+            <p>Taking you to the main platform now...</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Purchase history</h2>
+          <p>See your previous meal purchases, when you ordered them, and the chef you bought from.</p>
+          <div id="customer-history" style="margin-top: 16px;"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z customer profile creation helps personalize your platform experience.</p>
+    </div>
+  </footer>
+
+  <script>
+    function readFileAsDataURL(file) {
+      return new Promise(function(resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function(e) { resolve(e.target.result); };
+        reader.onerror = function(err) { reject(err); };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updatePhotoPreview(file) {
+      const preview = document.getElementById('customer-profile-photo-preview');
+      if (!preview) return;
+      if (!file) {
+        preview.innerHTML = '';
+        return;
+      }
+      readFileAsDataURL(file).then(function(dataUrl) {
+        preview.innerHTML = '<img src="' + dataUrl + '" alt="Profile preview" style="max-width:160px; border-radius:12px; display:block;" />';
+      }).catch(function() {
+        preview.innerHTML = '<p style="color:#a8071a;">Unable to preview photo.</p>';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const user = getCurrentUser();
+      if (user) {
+        document.getElementById('customer-profile-email').value = user.email || '';
+      }
+      const account = getCurrentUserAccount();
+      if (account && account.profile) {
+        document.querySelector('[name=firstName]').value = account.profile.firstName || '';
+        document.querySelector('[name=lastName]').value = account.profile.lastName || '';
+        document.querySelector('[name=username]').value = account.username || account.profile.username || '';
+        document.querySelector('[name=phoneNumber]').value = account.profile.phoneNumber || '';
+        document.querySelector('[name=photoUrl]').value = account.profile.photoUrl || '';
+        if (account.profile.photoDataUrl) {
+          document.getElementById('customer-profile-photo-preview').innerHTML = '<img src="' + account.profile.photoDataUrl + '" alt="Profile preview" style="max-width:160px; border-radius:12px; display:block;" />';
+        }
+        const address = account.profile.address || {};
+        document.querySelector('[name=street]').value = address.street || '';
+        document.querySelector('[name=apartment]').value = address.apartment || '';
+        document.querySelector('[name=city]').value = address.city || '';
+        document.querySelector('[name=state]').value = address.state || '';
+        document.querySelector('[name=zip]').value = address.zip || '';
+        const dietary = Array.isArray(account.profile.dietaryPreferences) ? account.profile.dietaryPreferences : [];
+        Array.from(document.querySelectorAll('input[name="dietaryPreferences"]')).forEach(function(input) {
+          input.checked = dietary.includes(input.value);
+        });
+        const notifications = account.profile.notificationPreferences || {};
+        document.querySelector('[name=notifyPush]').checked = notifications.push !== false;
+        document.querySelector('[name=notifySms]').checked = notifications.sms === true;
+        document.querySelector('[name=notifyEmail]').checked = notifications.email !== false;
+        document.querySelector('[name=favoriteCuisines]').value = account.profile.favoriteCuisines || '';
+        document.querySelector('[name=pickupNotes]').value = account.profile.pickupNotes || '';
+      }
+
+      const photoFileInput = document.getElementById('customer-profile-photo-file');
+      if (photoFileInput) {
+        photoFileInput.addEventListener('change', function() {
+          updatePhotoPreview(this.files && this.files[0] ? this.files[0] : null);
+        });
+      }
+
+      const fillLocationButton = document.getElementById('customer-fill-location');
+      if (fillLocationButton) {
+        fillLocationButton.addEventListener('click', function() {
+          const feedback = document.getElementById('customer-location-feedback');
+          if (!navigator.geolocation) {
+            feedback.textContent = 'Geolocation is not supported by your browser.';
+            return;
+          }
+          feedback.textContent = 'Finding your location…';
+          navigator.geolocation.getCurrentPosition(function(position) {
+            feedback.textContent = 'Location found. Confirm or complete the address fields below.';
+            const lat = position.coords.latitude.toFixed(4);
+            const lng = position.coords.longitude.toFixed(4);
+            document.querySelector('[name=city]').value = 'Current location';
+            document.querySelector('[name=state]').value = 'GPS';
+            document.querySelector('[name=zip]').value = lat + ', ' + lng;
+          }, function() {
+            feedback.textContent = 'Unable to fetch location. Please enter address manually.';
+          });
+        });
+      }
+    });
+
+    document.getElementById('customer-profile-form').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      const form = this;
+      const errorBox = document.getElementById('customer-profile-errors');
+      errorBox.style.display = 'none';
+      errorBox.innerHTML = '';
+
+      const profile = {
+        firstName: form.elements['firstName'].value.trim(),
+        lastName: form.elements['lastName'].value.trim(),
+        username: form.elements['username'].value.trim(),
+        phoneNumber: form.elements['phoneNumber'].value.trim(),
+        address: {
+          street: form.elements['street'].value.trim(),
+          apartment: form.elements['apartment'].value.trim(),
+          city: form.elements['city'].value.trim(),
+          state: form.elements['state'].value.trim(),
+          zip: form.elements['zip'].value.trim()
+        },
+        dietaryPreferences: Array.from(form.querySelectorAll('input[name="dietaryPreferences"]:checked')).map(function(input) {
+          return input.value;
+        }),
+        notificationPreferences: {
+          push: form.elements['notifyPush'].checked,
+          sms: form.elements['notifySms'].checked,
+          email: form.elements['notifyEmail'].checked
+        },
+        favoriteCuisines: form.elements['favoriteCuisines'].value.trim(),
+        pickupNotes: form.elements['pickupNotes'].value.trim()
+      };
+
+      const photoFile = document.getElementById('customer-profile-photo-file').files[0];
+      const photoUrl = form.elements['photoUrl'].value.trim();
+      if (photoFile) {
+        if (typeof uploadImageFile === 'function') {
+          try {
+            const uploadedUrl = await uploadImageFile(photoFile);
+            if (uploadedUrl) {
+              profile.photoUrl = uploadedUrl;
+            } else {
+              profile.photoDataUrl = await readFileAsDataURL(photoFile);
+            }
+          } catch (err) {
+            profile.photoDataUrl = await readFileAsDataURL(photoFile);
+          }
+        } else {
+          try {
+            profile.photoDataUrl = await readFileAsDataURL(photoFile);
+          } catch (err) {
+            errorBox.innerHTML = '<strong>Unable to read the selected photo.</strong>';
+            errorBox.style.display = 'block';
+            return;
+          }
+        }
+      } else if (photoUrl) {
+        profile.photoUrl = photoUrl;
+      }
+
+      const result = updateCurrentUserProfile(profile);
+      if (!result.success) {
+        errorBox.innerHTML = '<strong>Profile save failed:</strong><p style="margin-top: 8px;">' + result.message + '</p>';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      document.getElementById('customer-profile-success').style.display = 'block';
+      form.querySelector('button[type="submit"]').disabled = true;
+      setTimeout(function() {
+        window.location.href = 'customer-experience.html';
+      }, 1800);
+    });
+
+    function formatProfileDate(dateString) {
+      if (!dateString) return 'Unknown';
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return 'Unknown';
+      return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function renderCustomerSummary() {
+      const account = getCurrentUserAccount();
+      if (!account || !account.profile) {
+        return;
+      }
+      const user = getCurrentUser();
+      document.getElementById('summary-photo').src = account.profile.photoDataUrl || account.profile.photoUrl || DEFAULT_CUSTOMER_PROFILE_PHOTO;
+      document.getElementById('summary-username').textContent = account.username || account.profile.username || (user && user.email ? user.email.split('@')[0] : 'Customer');
+      document.getElementById('summary-member-since').textContent = formatProfileDate(account.createdAt || account.profile.createdAt);
+      document.getElementById('summary-orders').textContent = getCurrentUserOrders().length;
+      document.getElementById('summary-reviews').textContent = getCurrentUserOrders().filter(function(order) { return order.review && order.review.submitted; }).length;
+      document.getElementById('summary-favorite-chefs').textContent = getCurrentUserFavoriteChefs().length;
+      document.getElementById('summary-addresses').textContent = getCurrentUserSavedAddresses().length;
+      document.getElementById('summary-payments').textContent = getCurrentUserPaymentMethods().length;
+      document.getElementById('summary-dietary').textContent = Array.isArray(account.profile.dietaryPreferences) && account.profile.dietaryPreferences.length ? account.profile.dietaryPreferences.join(', ') : 'No dietary preferences saved.';
+
+      const favoriteChefList = document.getElementById('summary-favorite-chefs-list');
+      const chefIds = getCurrentUserFavoriteChefs();
+      if (!chefIds.length) {
+        favoriteChefList.innerHTML = '<p style="margin:0;color:var(--muted);">No favorite chefs saved yet.</p>';
+      } else {
+        favoriteChefList.innerHTML = '<p style="margin:0 0 8px; color:#6b7280; font-weight:600;">Favorite chefs</p>' + chefIds.map(function(email) {
+          const chef = getAccountByEmailAndRole(email, 'chef');
+          const name = chef ? (chef.name || (chef.profile && chef.profile.nickname) || email) : email;
+          return '<p style="margin:0;">' + name + '</p>';
+        }).join('');
+      }
+    }
+
+    function renderCustomerHistory() {
+      const historyContainer = document.getElementById('customer-history');
+      const orders = getCurrentUserOrders();
+      if (!orders.length) {
+        historyContainer.innerHTML = '<p style="color: var(--muted);">You have no past purchases yet. Explore chefs and place your first order to see it here.</p>';
+        return;
+      }
+      historyContainer.innerHTML = orders.map(function(order) {
+        const purchasedAt = new Date(order.createdAt);
+        const dateLabel = purchasedAt.toLocaleDateString();
+        const timeLabel = purchasedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const itemList = order.items.map(function(item) {
+          return '<li>' + item.title + ' <strong>' + item.price + '</strong></li>';
+        }).join('');
+        const chefLabel = order.chefName || order.chefEmail || 'Unknown chef';
+        const chefLink = order.chefEmail ? 'chef-profile.html?chef=' + encodeURIComponent(order.chefEmail) : 'search-results.html';
+        return '<article class="card" style="padding: 18px; margin-bottom: 14px;">' +
+          '<div style="display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center;">' +
+          '<a href="' + chefLink + '" style="display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: rgba(0,0,0,0.05); text-decoration: none; color: inherit; font-weight: 700;">' +
+          '<span>' + (order.chefName ? order.chefName.charAt(0) : '?') + '</span>' +
+          '</a>' +
+          '<div>' +
+          '<h3 style="margin:0;">' + chefLabel + '</h3>' +
+          '<p style="margin: 4px 0; color: var(--muted);">Purchased on ' + dateLabel + ' at ' + timeLabel + '</p>' +
+          '<ul style="margin: 8px 0 0 18px; padding: 0; color: var(--muted);">' + itemList + '</ul>' +
+          '</div>' +
+          '</div>' +
+          '</article>';
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const user = getCurrentUser();
+      if (user) {
+        document.getElementById('customer-profile-email').value = user.email || '';
+      }
+      const account = getCurrentUserAccount();
+      if (account && account.profile) {
+        document.querySelector('[name=photoUrl]').value = account.profile.photoUrl || '';
+        document.querySelector('[name=favoriteCuisines]').value = account.profile.favoriteCuisines || '';
+        document.querySelector('[name=pickupNotes]').value = account.profile.pickupNotes || '';
+      }
+      renderCustomerSummary();
+      renderCustomerHistory();
+    });
+  </script>
+</body>
+</html>

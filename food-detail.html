@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Food Detail</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>requireRole('customer');</script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+          </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Meal details</h1>
+          <p class="subtitle">A customer-facing dish page with chef story, ingredients, and ordering details.</p>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Dish overview</h2>
+          <p>Present the meal name, chef, description, ingredients, dietary tags, and estimated preparation time clearly.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Platform fit</h2>
+          <p>This meal detail page reinforces the customer experience by surfacing chef story, pickup timing, and trust signals in one place.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Chef story</h2>
+          <p>Show why the chef makes this dish, their cooking style, and what makes the meal special.</p>
+        </div>
+      </article>
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body" id="dish-detail-body">
+          <!-- Dish details render here -->
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z food detail page for customer meal decisions.</p>
+    </div>
+  </footer>
+  <script>
+    function renderDishDetail(chefAccount, category, item) {
+      const container = document.getElementById('dish-detail-body');
+      if (!container) return;
+      if (!chefAccount || !category || !item) {
+        container.innerHTML = '<p style="color:var(--muted);">Dish not found. Verify the link.</p>';
+        return;
+      }
+      const availableQty = typeof item.quantity !== 'undefined' ? Number(item.quantity) : 0;
+      container.innerHTML = '<h3 style="margin-top:0;">' + item.title + '</h3>' +
+        '<p style="margin:6px 0; color:var(--muted);">Chef: ' + (chefAccount.name || chefAccount.email) + '</p>' +
+        '<p style="margin:6px 0;">' + (item.description || '') + '</p>' +
+        '<p style="margin:6px 0; color:var(--muted);"><strong>Ingredients:</strong> ' + (item.ingredients || 'Not specified') + '</p>' +
+        '<p style="margin:6px 0; color:var(--muted);"><strong>Temperature:</strong> ' + (item.temperature || 'N/A') + '</p>' +
+        '<p style="margin:6px 0; color:var(--muted);"><strong>Calories:</strong> ' + (item.calories || '—') + '</p>' +
+        '<p style="margin:6px 0; color:var(--muted);"><strong>Available:</strong> ' + (availableQty > 0 ? availableQty : 'Sold out') + '</p>' +
+        '<p style="margin:10px 0;"><strong>Price: </strong>' + (item.price || '') + '</p>' +
+        '<div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">' +
+          '<label>Qty <input id="orderQty" type="number" min="1" value="1" style="width:80px; margin-left:8px;" ' + (availableQty <= 0 ? 'disabled' : '') + ' /></label>' +
+          '<button id="addToCartBtn" style="background: var(--primary); color:white; border:none; padding:8px 12px; border-radius:8px; cursor:pointer;" ' + (availableQty <= 0 ? 'disabled' : '') + '>Add to cart</button>' +
+          '<button id="favoriteDishBtn" type="button" style="background:#ef4444; color:white; border:none; padding:8px 12px; border-radius:8px; cursor:pointer;">♥ Save meal</button>' +
+        '</div>';
+      const btn = document.getElementById('addToCartBtn');
+      if (btn) {
+        btn.addEventListener('click', function() {
+          const qty = Math.max(1, Number(document.getElementById('orderQty').value || 1));
+          const cartItem = {
+            chefEmail: chefAccount.email,
+            categoryId: category.id,
+            itemId: item.id,
+            title: item.title,
+            price: item.price,
+            quantity: qty
+          };
+          const res = addToCart(cartItem);
+          if (!res || res.success === false) {
+            alert('Unable to add to cart: ' + (res && res.message ? res.message : 'unknown error'));
+            return;
+          }
+          alert('Added to cart');
+          window.location.href = 'cart.html';
+        });
+      }
+      const favoriteBtn = document.getElementById('favoriteDishBtn');
+      if (favoriteBtn) {
+        favoriteBtn.addEventListener('click', function() {
+          const favoriteItem = {
+            id: item.id,
+            itemId: item.id,
+            categoryId: category.id,
+            chefEmail: chefAccount.email,
+            chefName: chefAccount.name || chefAccount.profile && chefAccount.profile.nickname || chefAccount.email,
+            title: item.title,
+            price: item.price,
+            quantity: 1,
+            viewedAt: new Date().toISOString()
+          };
+          const result = addCurrentUserFavoriteFood(favoriteItem);
+          if (!result || result.success === false) {
+            alert('Unable to save favorite: ' + (result && result.message ? result.message : 'Unknown error'));
+            return;
+          }
+          alert('Meal saved to favorites.');
+        });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const params = new URLSearchParams(window.location.search);
+      const chefEmail = params.get('chef');
+      const categoryId = params.get('cat');
+      const itemId = params.get('item');
+      if (!chefEmail || !categoryId || !itemId) return;
+      const chef = getAccountByEmailAndRole(chefEmail, 'chef');
+      if (!chef || !chef.profile || !Array.isArray(chef.profile.menu)) return;
+      const category = chef.profile.menu.find(function(c) { return c.id === categoryId; });
+      if (!category) return;
+      const item = (category.items || []).find(function(i) { return i.id === itemId; });
+      renderDishDetail(chef, category, item);
+      if (item) {
+        addCurrentUserRecentlyViewedFood({
+          itemId: item.id,
+          categoryId: category.id,
+          chefEmail: chef.email,
+          chefName: chef.name || chef.profile && chef.profile.nickname || chef.email,
+          title: item.title,
+          price: item.price,
+          viewedAt: new Date().toISOString()
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+
+

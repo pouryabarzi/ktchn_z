@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Customer Sign Up</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="signup.html">Choose role</a>
+          <a href="signin-customer.html">Customer sign in</a>
+          <a href="signup.html">Sign up / Sign in</a>
+          </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Sign up as a customer</h1>
+          <p class="subtitle">Create a customer account and start ordering pickup-ready meals. The same email may also be used for a separate chef account.</p>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Customer path</h2>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Register your account with your email or Google.</li>
+            <li>Save pickup preferences, delivery notes, and dietary filters.</li>
+            <li>Browse local kitchens by pickup windows and menu highlights.</li>
+            <li>Reserve meals, track preparation, and collect your order.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Finish registration</h2>
+          <p>To complete setup, choose a profile photo, favorite cuisines, and a preferred pickup location.</p>
+          <div id="switch-account-message" style="display:none; margin-bottom: 16px; padding: 14px; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 6px; color: #1d4ed8;"></div>
+          <form id="customer-signup-form" style="display: grid; gap: 14px; margin-top: 14px;">
+            <div class="signup-step" data-step="1">
+              <h3>Step 1 — Basic Information</h3>
+              <label style="display:block;">
+                First name
+                <input type="text" name="firstName" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block;">
+                Last name
+                <input type="text" name="lastName" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block;">
+                Username
+                <input type="text" name="username" required placeholder="Choose a display username" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block;">
+                Email address
+                <input type="email" name="email" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block;">
+                Phone number
+                <input type="tel" name="phoneNumber" required placeholder="e.g. +1 555 123 4567" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block;">
+                Password
+                <input id="customer-password" type="password" name="password" required minlength="8" placeholder="At least 8 chars, upper/lower, number" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block;">
+                Confirm password
+                <input id="customer-confirm-password" type="password" name="confirmPassword" required minlength="8" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <p id="customer-password-hint" style="margin: 0; color: #555; font-size: 13px;">Password must be at least 8 characters and include uppercase, lowercase, and a number.</p>
+              <div style="display:flex; justify-content:flex-end; gap: 10px; margin-top: 12px;">
+                <button type="button" class="step-next" style="background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer;">Next</button>
+              </div>
+            </div>
+            <div class="signup-step" data-step="2" style="display:none;">
+              <h3>Step 2 — Profile Picture</h3>
+              <p style="margin-top:0; color:#555;">Upload from your device or enter an image URL. If skipped, a default profile image will be assigned.</p>
+              <label style="display:block;">
+                Upload photo
+                <input id="customer-photo-file" type="file" accept="image/*" capture="environment" style="width:100%; margin-top: 6px;" />
+              </label>
+              <label style="display:block;">
+                Photo URL
+                <input type="url" name="photoUrl" placeholder="https://example.com/photo.jpg" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <div id="customer-photo-preview" style="margin-top: 12px;"></div>
+              <div style="display:flex; justify-content:space-between; gap: 10px; margin-top: 12px;">
+                <button type="button" class="step-back" style="background: #f3f4f6; color: #111; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer;">Back</button>
+                <button type="button" class="step-next" style="background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer;">Next</button>
+              </div>
+            </div>
+            <div class="signup-step" data-step="3" style="display:none;">
+              <h3>Step 3 — Address Setup</h3>
+              <label style="display:block;">
+                Street address
+                <input type="text" name="street" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block;">
+                Apartment / suite
+                <input type="text" name="apartment" placeholder="Optional" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block;">
+                City
+                <input type="text" name="city" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block;">
+                State
+                <input type="text" name="state" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block;">
+                ZIP code
+                <input type="text" name="zip" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <div style="display:flex; justify-content:space-between; gap: 10px; margin-top: 12px;">
+                <button type="button" class="step-back" style="background: #f3f4f6; color: #111; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer;">Back</button>
+                <button type="button" id="fill-current-location" style="background: #10b981; color: white; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer;">Use current location</button>
+                <button type="button" class="step-next" style="background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer;">Next</button>
+              </div>
+              <p id="location-feedback" style="margin-top: 6px; color: #555;"></p>
+            </div>
+            <div class="signup-step" data-step="4" style="display:none;">
+              <h3>Step 4 — Food Preferences (Optional)</h3>
+              <p style="margin-top:0; color:#555;">Choose dietary preferences to personalize recommendations. These match the dietary tags used by chef menus.</p>
+              <div style="display:grid; gap: 10px; margin-top: 12px;">
+                <label><input type="checkbox" name="dietaryPreferences" value="Vegan" /> Vegan</label>
+                <label><input type="checkbox" name="dietaryPreferences" value="Vegetarian" /> Vegetarian</label>
+                <label><input type="checkbox" name="dietaryPreferences" value="Gluten-Free" /> Gluten-Free</label>
+                <label><input type="checkbox" name="dietaryPreferences" value="Dairy-Free" /> Dairy-Free</label>
+                <label><input type="checkbox" name="dietaryPreferences" value="Halal" /> Halal</label>
+                <label><input type="checkbox" name="dietaryPreferences" value="Kosher" /> Kosher</label>
+                <label><input type="checkbox" name="dietaryPreferences" value="Keto" /> Keto</label>
+                <label><input type="checkbox" name="dietaryPreferences" value="Low-Carb" /> Low-Carb</label>
+              </div>
+              <div style="display:flex; justify-content:space-between; gap: 10px; margin-top: 12px;">
+                <button type="button" class="step-back" style="background: #f3f4f6; color: #111; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer;">Back</button>
+                <button type="button" class="step-next" style="background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer;">Next</button>
+              </div>
+            </div>
+            <div class="signup-step" data-step="5" style="display:none;">
+              <h3>Step 5 — Notification Preferences</h3>
+              <p style="margin-top:0; color:#555;">Choose how you want to receive updates about orders, chef messages, and offers.</p>
+              <div style="display:grid; gap: 10px; margin-top: 12px;">
+                <label><input type="checkbox" name="notifyPush" checked /> Push notifications</label>
+                <label><input type="checkbox" name="notifySms" /> SMS</label>
+                <label><input type="checkbox" name="notifyEmail" checked /> Email</label>
+              </div>
+              <div style="display:flex; justify-content:space-between; gap: 10px; margin-top: 12px;">
+                <button type="button" class="step-back" style="background: #f3f4f6; color: #111; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer;">Back</button>
+                <button type="submit" style="background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer;">Complete Customer Sign Up</button>
+              </div>
+            </div>
+          </form>
+          <div id="customer-signup-errors" style="display:none; margin-top: 18px; padding: 16px; background: #fff1f0; border: 1px solid #ffa39e; border-radius: 6px; color: #a8071a;"></div>
+          <div id="customer-signup-confirmation" style="display:none; margin-top: 18px; padding: 16px; background: #e6f7ff; border: 1px solid #91d5ff; border-radius: 6px; color: #0c5460;">
+            <p><strong>Customer account created successfully.</strong></p>
+            <p>Redirecting you to profile setup next...</p>
+          </div>
+          <p style="margin-top: 18px;"><a href="signin-customer.html">Already have an account? Sign in</a></p>
+          <p>After signing up, you will be taken to the customer experience page.</p>
+          <p><a href="journey.html">See the customer journey map</a></p>
+          <p><a href="signup.html">Back to role selection</a></p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z customer onboarding and pickup-first ordering.</p>
+    </div>
+  </footer>
+
+  <script>
+    const customerStepSections = Array.from(document.querySelectorAll('.signup-step'));
+    let currentSignupStep = 0;
+
+    function showSignupStep(index) {
+      customerStepSections.forEach(function(section, idx) {
+        section.style.display = idx === index ? 'block' : 'none';
+      });
+      currentSignupStep = index;
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise(function(resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function(e) { resolve(e.target.result); };
+        reader.onerror = function(err) { reject(err); };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updatePhotoPreview(file) {
+      const preview = document.getElementById('customer-photo-preview');
+      if (!preview) return;
+      if (!file) {
+        preview.innerHTML = '';
+        return;
+      }
+      readFileAsDataURL(file).then(function(dataUrl) {
+        preview.innerHTML = '<img src="' + dataUrl + '" alt="Profile preview" style="max-width:160px; border-radius:12px; display:block;" />';
+      }).catch(function() {
+        preview.innerHTML = '<p style="color:#a8071a;">Unable to preview photo.</p>';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      showSignupStep(0);
+
+      document.querySelectorAll('.step-next').forEach(function(button) {
+        button.addEventListener('click', function() {
+          if (currentSignupStep < customerStepSections.length - 1) {
+            showSignupStep(currentSignupStep + 1);
+          }
+        });
+      });
+
+      document.querySelectorAll('.step-back').forEach(function(button) {
+        button.addEventListener('click', function() {
+          if (currentSignupStep > 0) {
+            showSignupStep(currentSignupStep - 1);
+          }
+        });
+      });
+
+      const photoInput = document.getElementById('customer-photo-file');
+      if (photoInput) {
+        photoInput.addEventListener('change', function() {
+          updatePhotoPreview(this.files && this.files[0] ? this.files[0] : null);
+        });
+      }
+
+      const locationFeedback = document.getElementById('location-feedback');
+      const currentLocationBtn = document.getElementById('fill-current-location');
+      if (currentLocationBtn) {
+        currentLocationBtn.addEventListener('click', function() {
+          if (!navigator.geolocation) {
+            locationFeedback.textContent = 'Geolocation is not supported by your browser.';
+            return;
+          }
+          locationFeedback.textContent = 'Finding your location…';
+          navigator.geolocation.getCurrentPosition(function(position) {
+            locationFeedback.textContent = 'Location found. Please confirm or complete the details below.';
+            const cityInput = document.querySelector('[name=city]');
+            const stateInput = document.querySelector('[name=state]');
+            const zipInput = document.querySelector('[name=zip]');
+            if (cityInput) cityInput.value = 'Current location';
+            if (stateInput) stateInput.value = 'GPS';
+            if (zipInput) zipInput.value = String(position.coords.latitude.toFixed(2)) + ', ' + String(position.coords.longitude.toFixed(2));
+          }, function() {
+            locationFeedback.textContent = 'Unable to fetch location. Please enter address manually.';
+          });
+        });
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const email = params.get('email');
+      const isSwitch = params.get('switch') === 'true';
+      const currentAccount = getCurrentUserAccount();
+      if (email) {
+        const emailInput = document.querySelector('[name=email]');
+        if (emailInput) {
+          emailInput.value = email;
+          if (isSwitch) {
+            emailInput.disabled = true;
+            const form = emailInput.closest('form');
+            const hiddenEmail = document.createElement('input');
+            hiddenEmail.type = 'hidden';
+            hiddenEmail.name = 'email';
+            hiddenEmail.value = email;
+            form.appendChild(hiddenEmail);
+
+            const passwordInput = document.getElementById('customer-password');
+            const confirmPasswordInput = document.getElementById('customer-confirm-password');
+            if (passwordInput && confirmPasswordInput && currentAccount && currentAccount.password) {
+              const passwordLabel = passwordInput.closest('label');
+              const confirmLabel = confirmPasswordInput.closest('label');
+              if (passwordLabel) {
+                passwordLabel.style.display = 'none';
+              }
+              if (confirmLabel) {
+                confirmLabel.style.display = 'none';
+              }
+              passwordInput.required = false;
+              confirmPasswordInput.required = false;
+              passwordInput.value = currentAccount.password;
+              confirmPasswordInput.value = currentAccount.password;
+
+              const hiddenPassword = document.createElement('input');
+              hiddenPassword.type = 'hidden';
+              hiddenPassword.name = 'password';
+              hiddenPassword.value = currentAccount.password;
+              form.appendChild(hiddenPassword);
+
+              const hiddenConfirmPassword = document.createElement('input');
+              hiddenConfirmPassword.type = 'hidden';
+              hiddenConfirmPassword.name = 'confirmPassword';
+              hiddenConfirmPassword.value = currentAccount.password;
+              form.appendChild(hiddenConfirmPassword);
+            }
+
+            const message = document.getElementById('switch-account-message');
+            if (message) {
+              message.textContent = 'Switching this account to customer mode. Complete the customer registration to finish onboarding.';
+              message.style.display = 'block';
+            }
+          }
+        }
+      }
+    });
+
+    document.getElementById('customer-signup-form').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      const form = this;
+      const errors = [];
+      const firstName = form.elements['firstName'].value.trim();
+      const lastName = form.elements['lastName'].value.trim();
+      const username = form.elements['username'].value.trim();
+      const email = form.elements['email'].value.trim();
+      const phoneNumber = form.elements['phoneNumber'].value.trim();
+      const password = form.elements['password'] ? form.elements['password'].value : '';
+      const confirmPassword = form.elements['confirmPassword'] ? form.elements['confirmPassword'].value : '';
+      const street = form.elements['street'].value.trim();
+      const apartment = form.elements['apartment'].value.trim();
+      const city = form.elements['city'].value.trim();
+      const state = form.elements['state'].value.trim();
+      const zip = form.elements['zip'].value.trim();
+      const dietaryPreferences = Array.from(form.querySelectorAll('input[name="dietaryPreferences"]:checked')).map(function(item) { return item.value; });
+      const notifyPush = form.elements['notifyPush'].checked;
+      const notifySms = form.elements['notifySms'].checked;
+      const notifyEmail = form.elements['notifyEmail'].checked;
+      const photoUrl = form.elements['photoUrl'].value.trim();
+      const photoFile = document.getElementById('customer-photo-file').files[0];
+      const errorBox = document.getElementById('customer-signup-errors');
+
+      errorBox.style.display = 'none';
+      errorBox.innerHTML = '';
+
+      if (!firstName) {
+        errors.push('First name is required.');
+      }
+      if (!lastName) {
+        errors.push('Last name is required.');
+      }
+      if (!username) {
+        errors.push('Username is required.');
+      }
+      if (!email) {
+        errors.push('Email address is required.');
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errors.push('Email must be valid.');
+      }
+      if (!phoneNumber) {
+        errors.push('Phone number is required.');
+      }
+      if (!password) {
+        errors.push('Password is required.');
+      } else if (password.length < 8) {
+        errors.push('Password must be at least 8 characters long.');
+      } else if (!(/[A-Z]/.test(password) && /[a-z]/.test(password) && /[0-9]/.test(password))) {
+        errors.push('Password must include uppercase, lowercase, and a number.');
+      }
+      if (password !== confirmPassword) {
+        errors.push('Password and confirmation must match.');
+      }
+      if (!street) {
+        errors.push('Street address is required.');
+      }
+      if (!city) {
+        errors.push('City is required.');
+      }
+      if (!state) {
+        errors.push('State is required.');
+      }
+      if (!zip) {
+        errors.push('ZIP code is required.');
+      }
+
+      if (errors.length) {
+        errorBox.innerHTML = '<strong>Please fix the following issues:</strong><ul style="margin-top: 8px; padding-left: 20px;">' + errors.map(function(message) {
+          return '<li>' + message + '</li>';
+        }).join('') + '</ul>';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      const buildAndRegister = async function(photoDataUrl) {
+        const profile = {
+          firstName: firstName,
+          lastName: lastName,
+          phoneNumber: phoneNumber,
+          username: username,
+          address: {
+            street: street,
+            apartment: apartment,
+            city: city,
+            state: state,
+            zip: zip
+          },
+          pickupLocation: [street, city, state].filter(Boolean).join(', '),
+          dietaryPreferences: dietaryPreferences,
+          notificationPreferences: {
+            push: notifyPush,
+            sms: notifySms,
+            email: notifyEmail
+          }
+        };
+        if (photoDataUrl) {
+          profile.photoUrl = photoDataUrl;
+        } else if (photoUrl) {
+          profile.photoUrl = photoUrl;
+        }
+
+        const result = registerUser({
+          role: 'customer',
+          email: email,
+          password: password,
+          username: username,
+          name: firstName + ' ' + lastName,
+          profile: profile
+        });
+
+        if (!result.success) {
+          errorBox.innerHTML = '<strong>Account registration failed:</strong><p style="margin-top: 8px;">' + result.message + '</p>';
+          errorBox.style.display = 'block';
+          return;
+        }
+
+        document.getElementById('customer-signup-confirmation').style.display = 'block';
+        form.querySelector('button[type="submit"]').disabled = true;
+        setTimeout(function() {
+          window.location.href = 'customer-profile.html';
+        }, 1800);
+      };
+
+      if (photoFile) {
+        if (typeof uploadImageFile === 'function') {
+          try {
+            const uploadedUrl = await uploadImageFile(photoFile);
+            await buildAndRegister(uploadedUrl || undefined);
+          } catch (error) {
+            try {
+              const photoDataUrl = await readFileAsDataURL(photoFile);
+              await buildAndRegister(photoDataUrl);
+            } catch (innerError) {
+              errorBox.innerHTML = '<strong>Unable to read or upload the selected photo.</strong>';
+              errorBox.style.display = 'block';
+            }
+          }
+        } else {
+          try {
+            const photoDataUrl = await readFileAsDataURL(photoFile);
+            await buildAndRegister(photoDataUrl);
+          } catch (error) {
+            errorBox.innerHTML = '<strong>Unable to read the selected photo.</strong>';
+            errorBox.style.display = 'block';
+          }
+        }
+      } else {
+        await buildAndRegister();
+      }
+    });
+
+    function updateCustomerPasswordHint() {
+      const password = document.getElementById('customer-password').value;
+      const confirmPassword = document.getElementById('customer-confirm-password').value;
+      const hint = document.getElementById('customer-password-hint');
+      const strong = /[A-Z]/.test(password) && /[a-z]/.test(password) && /[0-9]/.test(password) && password.length >= 8;
+      if (!password) {
+        hint.textContent = 'Password must be at least 8 characters and include uppercase, lowercase, and a number.';
+      } else if (!strong) {
+        hint.textContent = 'Weak password: add uppercase, lowercase, and a number.';
+      } else if (confirmPassword && password !== confirmPassword) {
+        hint.textContent = 'Passwords do not match yet.';
+      } else {
+        hint.textContent = 'Strong password. Passwords match.';
+      }
+      hint.style.color = strong ? (password === confirmPassword || !confirmPassword ? '#099' : '#d97706') : '#a8071a';
+    }
+
+    document.getElementById('customer-password').addEventListener('input', updateCustomerPasswordHint);
+    document.getElementById('customer-confirm-password').addEventListener('input', updateCustomerPasswordHint);
+  </script>
+</body>
+</html>
+
+
+
+

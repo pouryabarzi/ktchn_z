@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Cart</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>requireRole('customer');</script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+          </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Your cart</h1>
+          <p class="subtitle">A clear, customer-focused checkout path for homemade meal orders.</p>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Review your selections</h2>
+          <p>See every dish, chef, price, and pickup window in one place before checking out.</p>
+          <div id="cart-items" style="margin-top: 20px;"></div>
+          <div id="cart-summary" style="margin-top: 20px;"></div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Platform fit</h2>
+          <p>This checkout page keeps pickup-first ordering consistent with the customer journey and only surfaces delivery when the chef offers it.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Pickup and timing</h2>
+          <p>Choose pickup by default, select chef delivery only if available, and confirm the preparation timeline.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Confirm and pay</h2>
+          <p>Proceed to checkout with secure payment options and a final order summary for peace of mind.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z cart flow for customers ordering homemade meals.</p>
+    </div>
+  </footer>
+  <script>
+    function parsePrice(price) {
+      const normalized = String(price || '').replace(/[^0-9.]/g, '');
+      const value = parseFloat(normalized);
+      return Number.isFinite(value) ? value : 0;
+    }
+
+    function formatPrice(value) {
+      return '$' + value.toFixed(2);
+    }
+
+    function removeCartItem(index) {
+      const items = getCart();
+      const removed = items.splice(index, 1)[0];
+      saveCart(items);
+      // If the removed item references a chef menu entry, restore its stock
+      try {
+        if (removed && removed.categoryId && removed.itemId) {
+          const qty = typeof removed.quantity !== 'undefined' ? Number(removed.quantity) : 1;
+          incrementChefMenuItemStock(removed.categoryId, removed.itemId, qty, removed.chefEmail);
+        }
+      } catch (e) {
+        // ignore if helper not available in this context
+      }
+      renderCartItems();
+    }
+
+    function renderCartSummary(items) {
+      const summary = document.getElementById('cart-summary');
+      if (!summary) {
+        return;
+      }
+      if (!items || !items.length) {
+        summary.innerHTML = '';
+        return;
+      }
+      const subtotal = items.reduce(function(sum, item) {
+        const qty = typeof item.quantity !== 'undefined' ? Number(item.quantity) : 1;
+        return sum + parsePrice(item.price) * qty;
+      }, 0);
+      const tax = subtotal * 0.08;
+      const total = subtotal + tax;
+      summary.innerHTML = '<div style="padding: 18px; border: 1px solid rgba(0,0,0,0.08); border-radius: 12px; background: rgba(255,255,255,0.92);">' +
+        '<h3 style="margin-top:0;">Order summary</h3>' +
+        '<p style="margin: 6px 0;">Subtotal: <strong>' + formatPrice(subtotal) + '</strong></p>' +
+        '<p style="margin: 6px 0;">Estimated tax (8%): <strong>' + formatPrice(tax) + '</strong></p>' +
+        '<p style="margin: 6px 0 16px;">Total: <strong>' + formatPrice(total) + '</strong></p>' +
+        '<button type="button" onclick="window.location.href=\'checkout.html\'" style="background: var(--primary); color: white; border: none; padding: 12px 18px; border-radius: 8px; cursor: pointer;">Proceed to checkout</button>' +
+      '</div>';
+    }
+
+    function renderCartItems() {
+      const container = document.getElementById('cart-items');
+      if (!container) {
+        return;
+      }
+      const items = getCart();
+      if (!items || !items.length) {
+        container.innerHTML = '<p style="color: var(--muted); margin: 0;">Your cart is empty. Browse chefs and add meals to your cart.</p>';
+        renderCartSummary([]);
+        return;
+      }
+      container.innerHTML = items.map(function(item, index) {
+        const qty = typeof item.quantity !== 'undefined' ? Number(item.quantity) : 1;
+        const lineTotal = formatPrice(parsePrice(item.price) * qty);
+        return '<article class="card" style="margin-top: 16px;">' +
+          '<div class="card-body" style="display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start;">' +
+            '<div>' +
+              '<h3 style="margin-top:0;">' + (item.title || 'Cart item') + '</h3>' +
+              '<p style="margin:4px 0 6px; color: var(--muted);">Chef: ' + (item.chefEmail || item.chefId || 'Unknown') + '</p>' +
+              '<p style="margin:0 0 6px; font-weight: 700;">Price: ' + formatPrice(parsePrice(item.price)) + ' × ' + qty + ' = ' + lineTotal + '</p>' +
+            '</div>' +
+            '<div style="display:flex; align-items:flex-start; justify-content:flex-end;">' +
+              '<button type="button" onclick="removeCartItem(' + index + ')" style="background:#ef4444; color:white; border:none; padding:10px 14px; border-radius:8px; cursor:pointer;">Remove</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+      renderCartSummary(items);
+    }
+
+    document.addEventListener('DOMContentLoaded', renderCartItems);
+  </script>
+</body>
+</html>
+
+
+
+

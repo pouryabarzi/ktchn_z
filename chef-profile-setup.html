@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Chef Profile Setup</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>
+    requireRole('chef');
+    if (isProfileComplete(getCurrentUserAccount())) {
+      window.location.href = getRoleExperiencePage('chef');
+    }
+  </script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard-panel">
+      <div class="section-head" style="display: grid; gap: 12px;">
+        <div>
+          <h1 class="page-title">Complete your chef profile</h1>
+          <p class="subtitle">Share your kitchen story, specialties, and pickup-ready menu details.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+          <span class="badge">Profile setup</span>
+          <button type="button" onclick="switchAccountToRole('customer')" style="background: #1d4ed8; color: white; border: none; padding: 10px 16px; border-radius: 999px; cursor: pointer; font-size: 14px;">Switch to customer account</button>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Chef setup</h2>
+          <p>Finish your chef account by entering a profile image, a short bio, and the specialties that make your kitchen unique.</p>
+          <form id="chef-profile-form" style="display: grid; gap: 14px; margin-top: 18px;">
+            <label>
+              Chef photo (upload or URL)
+              <input type="file" accept="image/*" name="photoFile" style="width:100%; margin-top:6px;" />
+              <input type="url" name="photoUrl" placeholder="Or enter an image URL" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              <div id="photo-preview" style="margin-top:8px;"></div>
+            </label>
+            <label>
+              Kitchen bio
+              <textarea name="bio" rows="4" placeholder="Tell customers what makes your kitchen special" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px; background: rgba(255,255,255,0.05); color: var(--text);"></textarea>
+            </label>
+            <label>
+              Specialties
+              <input type="text" name="specialties" placeholder="e.g. brunch bowls, pick-up plates, comfort food" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label>
+              Pickup instructions
+              <textarea name="pickupInstructions" rows="3" placeholder="Example: curbside pickup, counter 4" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px; background: rgba(255,255,255,0.05); color: var(--text);"></textarea>
+            </label>
+            <!-- Kitchen license and food safety certificate fields removed -->
+            <button type="submit" style="background: var(--primary); color: white; border: none; padding: 14px 20px; border-radius: 4px; cursor: pointer; font-size: 14px;">Save profile and continue</button>
+          </form>
+          <div id="chef-verification-status" style="display:none; margin-top: 18px; padding: 16px; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 6px; color: #1d4ed8;"></div>
+          <div id="chef-profile-errors" style="display:none; margin-top: 18px; padding: 16px; background: #fff1f0; border: 1px solid #ffa39e; border-radius: 6px; color: #a8071a;"></div>
+          <div id="chef-profile-success" style="display:none; margin-top: 18px; padding: 16px; background: #e6f7ff; border: 1px solid #91d5ff; border-radius: 6px; color: #0c5460;">
+            <p><strong>Chef profile saved successfully.</strong></p>
+            <p>Taking you to your chef dashboard now...</p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z chef profile creation helps customers find your kitchen and menu fast.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const account = getCurrentUserAccount();
+      const statusBox = document.getElementById('chef-verification-status');
+      if (account && account.profile) {
+        document.querySelector('[name=photoUrl]').value = account.profile.photoUrl || '';
+        document.querySelector('[name=bio]').value = account.profile.bio || '';
+        document.querySelector('[name=specialties]').value = account.profile.specialties || '';
+        document.querySelector('[name=pickupInstructions]').value = account.profile.pickupInstructions || '';
+        // verification document fields removed from profile form
+        if (account.profile.photoDataUrl) {
+          const preview = document.getElementById('photo-preview');
+          if (preview) preview.innerHTML = '<img src="' + account.profile.photoDataUrl + '" alt="Chef photo" style="max-width:160px; border-radius:8px; display:block;" />';
+        }
+        if (statusBox) {
+          const status = account.profile.approvalStatus || 'Pending';
+          if (status === 'Approved') {
+            statusBox.style.background = '#ecfdf5';
+            statusBox.style.borderColor = '#34d399';
+            statusBox.style.color = '#065f46';
+            statusBox.textContent = 'Your chef account has been approved. You can continue to your dashboard once the profile is saved.';
+          } else if (status === 'Pending') {
+            statusBox.style.display = 'block';
+            statusBox.textContent = 'Your chef account is pending approval. The admin team will review your kitchen and verification documents shortly.';
+          } else if (status === 'Denied') {
+            statusBox.style.display = 'block';
+            statusBox.style.background = '#fff1f0';
+            statusBox.style.borderColor = '#ffa39e';
+            statusBox.style.color = '#a8071a';
+            statusBox.textContent = 'Your chef application was denied. Update your profile and verification documents to request another review.';
+          }
+        }
+      }
+    });
+
+    function readFileAsDataURL(file) {
+      return new Promise(function(resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function(e) { resolve(e.target.result); };
+        reader.onerror = function(err) { reject(err); };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('chef-profile-form').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      const account = getCurrentUserAccount();
+      const photoFile = this.elements['photoFile'].files && this.elements['photoFile'].files[0];
+      const photoUrl = this.elements['photoUrl'].value.trim();
+      const profile = {
+        bio: this.elements['bio'].value.trim(),
+        specialties: this.elements['specialties'].value.trim(),
+        pickupInstructions: this.elements['pickupInstructions'].value.trim()
+      };
+      if (photoFile) {
+        if (typeof uploadImageFile === 'function') {
+          try {
+            const uploadedUrl = await uploadImageFile(photoFile);
+            if (uploadedUrl) {
+              profile.photoUrl = uploadedUrl;
+            } else {
+              profile.photoDataUrl = await readFileAsDataURL(photoFile);
+            }
+          } catch (e) {
+            profile.photoDataUrl = await readFileAsDataURL(photoFile);
+          }
+        } else {
+          profile.photoDataUrl = await readFileAsDataURL(photoFile);
+        }
+      } else if (photoUrl) {
+        profile.photoUrl = photoUrl;
+      }
+      const errorBox = document.getElementById('chef-profile-errors');
+      errorBox.style.display = 'none';
+      errorBox.innerHTML = '';
+
+      if (!profile.bio || !profile.specialties) {
+        errorBox.innerHTML = '<strong>Bio and specialties are required.</strong>';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      const result = updateCurrentUserProfile(profile);
+      if (!result.success) {
+        errorBox.innerHTML = '<strong>Profile save failed:</strong><p style="margin-top: 8px;">' + result.message + '</p>';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      document.getElementById('chef-profile-success').style.display = 'block';
+      this.querySelector('button[type="submit"]').disabled = true;
+      setTimeout(function() {
+        // After profile save, take the chef straight to the dashboard and open the "add menu item" flow
+        window.location.href = 'chef-dashboard.html?newItem=true';
+      }, 1800);
+    });
+  </script>
+</body>
+</html>

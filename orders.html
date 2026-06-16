@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Orders</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>requireRole('customer');</script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+          </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Order history</h1>
+          <p class="subtitle">Track every meal you ordered and see status updates in one place.</p>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Active orders</h2>
+          <p>Follow your current orders from kitchen preparation to pickup, or delivery if the chef is offering it.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Platform fit</h2>
+          <p>Order history anchors the customer journey by making pickup timing, chef updates, and repeat ordering part of the same experience.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Past purchases</h2>
+          <p>Review your favorites, reorder meals, and keep a record of chef ratings and pickup or delivery notes.</p>
+          <div id="customer-orders" style="margin-top: 16px; display:grid; gap:14px;"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z order tracking and history for customers.</p>
+    </div>
+  </footer>
+  <script>
+    function formatPrice(value) {
+      const normalized = String(value || '').replace(/[^0-9.]/g, '');
+      const parsed = parseFloat(normalized);
+      return '$' + (Number.isFinite(parsed) ? parsed.toFixed(2) : '0.00');
+    }
+
+    function renderOrderItems(items) {
+      if (!items || !items.length) {
+        return '<p style="margin:0;color:var(--muted);">No order items found.</p>';
+      }
+      return items.map(function(item) {
+        const qty = typeof item.quantity !== 'undefined' ? Number(item.quantity) : 1;
+        return '<div style="padding: 12px 0; border-bottom: 1px solid rgba(0,0,0,0.08);">' +
+          '<p style="margin:0 0 4px; font-weight:700;">' + (item.title || 'Meal') + '</p>' +
+          '<p style="margin:0 0 4px; color: var(--muted);">Chef: ' + (item.chefEmail || item.chefId || 'Unknown') + '</p>' +
+          '<p style="margin:0 0 4px; color: var(--muted);">Qty: ' + qty + '</p>' +
+          '<p style="margin:0;">Line total: <strong>' + formatPrice(parseFloat(String(item.price).replace(/[^0-9.]/g, '')) * qty) + '</strong></p>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderStatusNote(order) {
+      const lastStatus = order.statusHistory && order.statusHistory.length ? order.statusHistory[order.statusHistory.length - 1] : null;
+      return lastStatus ? lastStatus.note : (order.status ? order.status : 'Order status is being updated.');
+    }
+
+    function renderReviewSummary(order) {
+      if (!order.review || !order.review.submitted) {
+        return '';
+      }
+      const feedback = [];
+      for (const category in order.review.ratings) {
+        if (order.review.ratings.hasOwnProperty(category)) {
+          feedback.push('<li>' + category + ': ' + order.review.ratings[category] + ' / 5</li>');
+        }
+      }
+      return '<div style="padding: 14px; background: #f0fdf4; border-radius: 12px;">' +
+        '<p style="margin:0 0 8px; font-weight:700;">Review submitted</p>' +
+        '<ul style="margin:0 0 8px 18px; color: #064e3b;">' + feedback.join('') + '</ul>' +
+        '<p style="margin:0; color: #064e3b;">' + (order.review.comments ? order.review.comments : 'No comment provided.') + '</p>' +
+      '</div>';
+    }
+
+    function handleReorder(orderId) {
+      const result = reorderOrder(orderId);
+      if (!result || result.success === false) {
+        alert('Unable to reorder: ' + (result && result.message ? result.message : 'Unknown error'));
+        return;
+      }
+      window.location.href = 'cart.html';
+    }
+
+    function handleLeaveReview(orderId) {
+      const reviewPanelId = 'review-panel-' + orderId;
+      const existingPanel = document.getElementById(reviewPanelId);
+      if (existingPanel) {
+        existingPanel.remove();
+        return;
+      }
+      const card = document.getElementById('order-card-' + orderId);
+      if (!card) return;
+      const panel = document.createElement('div');
+      panel.id = reviewPanelId;
+      panel.style.marginTop = '16px';
+      panel.style.padding = '18px';
+      panel.style.background = '#ffffff';
+      panel.style.border = '1px solid rgba(0,0,0,0.08)';
+      panel.style.borderRadius = '12px';
+      panel.innerHTML =
+        '<h4 style="margin-top:0;">How was your meal?</h4>' +
+        '<p style="margin:0 0 12px; color: var(--muted);">Share ratings and optional feedback for the chef.</p>' +
+        '<div style="display:grid; gap:12px;">' +
+          renderRatingInput('Food Quality', orderId) +
+          renderRatingInput('Taste', orderId) +
+          renderRatingInput('Packaging', orderId) +
+          renderRatingInput('Accuracy', orderId) +
+          renderRatingInput('Overall Experience', orderId) +
+          '<label style="display:block;">Write a review (optional)<textarea id="review-comments-' + orderId + '" rows="4" style="width:100%; padding: 10px; border:1px solid #ccc; border-radius:8px;"></textarea></label>' +
+          '<label style="display:block;">Upload photos (optional, comma-separated URLs)<input id="review-photos-' + orderId + '" type="text" placeholder="https://... , https://..." style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px;" /></label>' +
+          '<div style="display:flex; gap:12px; flex-wrap:wrap;">' +
+            '<button type="button" onclick="submitOrderReview(\'' + orderId + '\')" style="background: #10b981; color: white; border:none; padding:12px 18px; border-radius:8px; cursor:pointer;">Submit review</button>' +
+            '<button type="button" onclick="handleLeaveReview(\'' + orderId + '\')" style="background: #ef4444; color: white; border:none; padding:12px 18px; border-radius:8px; cursor:pointer;">Cancel</button>' +
+          '</div>' +
+        '</div>';
+      card.appendChild(panel);
+    }
+
+    function renderRatingInput(label, orderId) {
+      const fieldId = 'review-' + label.replace(/\s+/g, '-') + '-' + orderId;
+      return '<label style="display:block;"><span style="display:block; margin-bottom:6px; font-weight:600;">' + label + '</span>' +
+        '<select id="' + fieldId + '" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px;">' +
+          '<option value="5">5 stars</option>' +
+          '<option value="4">4 stars</option>' +
+          '<option value="3">3 stars</option>' +
+          '<option value="2">2 stars</option>' +
+          '<option value="1">1 star</option>' +
+        '</select>' +
+      '</label>';
+    }
+
+    function submitOrderReview(orderId) {
+      const ratings = {
+        'Food Quality': Number(document.getElementById('review-Food-Quality-' + orderId).value),
+        'Taste': Number(document.getElementById('review-Taste-' + orderId).value),
+        'Packaging': Number(document.getElementById('review-Packaging-' + orderId).value),
+        'Accuracy': Number(document.getElementById('review-Accuracy-' + orderId).value),
+        'Overall Experience': Number(document.getElementById('review-Overall-Experience-' + orderId).value)
+      };
+      const comments = document.getElementById('review-comments-' + orderId).value.trim();
+      const photos = document.getElementById('review-photos-' + orderId).value.trim().split(',').map(function(url) { return url.trim(); }).filter(Boolean);
+      const result = addOrderReview(orderId, {
+        ratings: ratings,
+        comments: comments,
+        photos: photos
+      });
+      if (!result || result.success === false) {
+        alert('Unable to save review: ' + (result && result.message ? result.message : 'Unknown error'));
+        return;
+      }
+      alert('Review submitted successfully. Thank you!');
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const container = document.getElementById('customer-orders');
+      if (!container) return;
+      const orders = getCurrentUserOrders();
+      if (!orders || !orders.length) {
+        container.innerHTML = '<p style="color: var(--muted); margin:0;">You have no orders yet. Place an order from the cart to see it here.</p>';
+        return;
+      }
+      container.innerHTML = orders.map(function(order) {
+        const createdDate = order.createdAt ? new Date(order.createdAt).toLocaleString() : 'Unknown';
+        const statusNote = renderStatusNote(order);
+        const reviewSummary = renderReviewSummary(order);
+        return '<article id="order-card-' + order.orderId + '" class="card" style="padding: 18px;">' +
+          '<div style="display:grid; gap:12px;">' +
+            '<div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center;">' +
+              '<div>' +
+                '<h3 style="margin:0;">Order ' + (order.orderId || '—') + '</h3>' +
+                '<p style="margin:4px 0 0; color: var(--muted);">Placed: ' + createdDate + '</p>' +
+              '</div>' +
+              '<div style="text-align:right;">' +
+                '<span style="display:inline-block; background: #eef2ff; color: #1d4ed8; padding: 8px 12px; border-radius: 999px; font-size: 0.95rem;">' + (order.status || 'Unknown') + '</span>' +
+                '<p style="margin:8px 0 0; color: var(--muted);">' + statusNote + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              renderOrderItems(order.items) +
+            '</div>' +
+            '<div style="padding: 12px; background: #f8fafc; border-radius: 12px;">' +
+              '<p style="margin: 0 0 4px;">Subtotal: <strong>' + formatPrice(order.subtotal) + '</strong></p>' +
+              '<p style="margin: 0 0 4px;">Tax: <strong>' + formatPrice(order.tax) + '</strong></p>' +
+              '<p style="margin: 0;">Total: <strong>' + formatPrice(order.total) + '</strong></p>' +
+            '</div>' +
+            reviewSummary +
+            '<div style="display:flex; flex-wrap:wrap; gap:12px;">' +
+              '<button type="button" onclick="handleReorder(\'' + order.orderId + '\')" style="background: #1d4ed8; color:white; border:none; padding:12px 18px; border-radius:8px; cursor:pointer;">Reorder</button>' +
+              '<button type="button" onclick="window.location.href=\'order-confirmation.html?orderId=' + encodeURIComponent(order.orderId) + '\'" style="background: #6b7280; color:white; border:none; padding:12px 18px; border-radius:8px; cursor:pointer;">Receipt</button>' +
+              (!order.review || !order.review.submitted ? '<button type="button" onclick="handleLeaveReview(\'' + order.orderId + '\')" style="background: #10b981; color:white; border:none; padding:12px 18px; border-radius:8px; cursor:pointer;">Leave review</button>' : '') +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderOrders);
+  </script>
+</body>
+</html>
+
+
+
+

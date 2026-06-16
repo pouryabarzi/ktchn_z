@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Favorites</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>requireRole('customer');</script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+          </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Favorites</h1>
+          <p class="subtitle">Customers can save favorite chefs and meals for faster ordering next time.</p>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Saved chefs and dishes</h2>
+          <p>Keep your top kitchens and go-to meals visible so you can reorder with one click.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Platform fit</h2>
+          <p>Favorites support the customer journey by making repeat ordering frictionless and keeping trusted chefs front and center.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Reorder flow</h2>
+          <p>Favorites should offer quick access to repeat orders, chef updates, and new menu launches.</p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Favorite foods</h2>
+          <p>Saved meals appear here so you can add them to your cart again with one click.</p>
+          <div id="favorite-foods" style="margin-top: 16px; display:grid; gap:16px;"></div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Favorite chefs</h2>
+          <p>Followed chefs are saved here for faster access to their menus and kitchen updates.</p>
+          <div id="favorite-chefs" style="margin-top: 16px; display:grid; gap:16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));"></div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Recently viewed</h2>
+          <p>Meals you looked at recently are stored here to make it easy to return and order again.</p>
+          <div id="recently-viewed" style="margin-top: 16px; display:grid; gap:16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));"></div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Reorder history</h2>
+          <p>Your most recent completed orders are available for quick reorder and review.</p>
+          <div id="reorder-history" style="margin-top: 16px; display:grid; gap:16px;"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+  <script>
+    function formatPrice(value) {
+      const normalized = String(value || '').replace(/[^0-9.]/g, '');
+      const parsed = parseFloat(normalized);
+      return '$' + (Number.isFinite(parsed) ? parsed.toFixed(2) : '0.00');
+    }
+
+    function renderFavoriteFoods() {
+      const container = document.getElementById('favorite-foods');
+      const foods = getCurrentUserFavoriteFoods();
+      if (!foods.length) {
+        container.innerHTML = '<p style="margin:0;color:var(--muted);">No favorite meals saved yet. Tap the heart icon on a menu item or dish page to save it.</p>';
+        return;
+      }
+      container.innerHTML = foods.map(function(item) {
+        return '<article class="card" style="padding: 18px; display:grid; gap:10px;">' +
+          '<div>' +
+            '<h3 style="margin:0;">' + (item.title || 'Saved meal') + '</h3>' +
+            '<p style="margin:4px 0 6px; color: var(--muted);">Chef: ' + (item.chefName || item.chefEmail || 'Unknown') + '</p>' +
+          '</div>' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">' +
+            '<span style="font-weight:700;">' + formatPrice(item.price) + '</span>' +
+            '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+              '<button type="button" onclick="reorderFavoriteFood(\'' + (item.orderId || '') + '\', \'' + (item.itemId || '') + '\')" style="background:#1d4ed8;color:white;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;">Reorder</button>' +
+              '<button type="button" onclick="window.location.href=\'food-detail.html?chef=' + encodeURIComponent(item.chefEmail || item.chefId || '') + '&cat=' + encodeURIComponent(item.categoryId || '') + '&item=' + encodeURIComponent(item.itemId || '') + '\'" style="background:#6b7280;color:white;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;">View</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+
+    function renderFavoriteChefs() {
+      const container = document.getElementById('favorite-chefs');
+      const chefIds = getCurrentUserFavoriteChefs();
+      if (!chefIds.length) {
+        container.innerHTML = '<p style="margin:0;color:var(--muted);">No favorite chefs yet. Follow chefs from their profile page to save them here.</p>';
+        return;
+      }
+      container.innerHTML = chefIds.map(function(email) {
+        const chef = getAccountByEmailAndRole(email, 'chef');
+        if (!chef) return '';
+        const name = chef.name || (chef.profile && chef.profile.nickname) || email;
+        return '<article class="card" style="padding: 18px; display:flex; align-items:center; justify-content:space-between; gap:12px;">' +
+          '<div>' +
+            '<h3 style="margin:0;">' + name + '</h3>' +
+            '<p style="margin:4px 0 0; color: var(--muted);">' + (chef.profile && chef.profile.specialties ? chef.profile.specialties : 'Chef specialties not set') + '</p>' +
+          '</div>' +
+          '<a href="chef-profile.html?chef=' + encodeURIComponent(email) + '" style="background:#1d4ed8;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;">View chef</a>' +
+        '</article>';
+      }).join('');
+    }
+
+    function renderRecentlyViewed() {
+      const container = document.getElementById('recently-viewed');
+      const items = getCurrentUserRecentlyViewedFoods();
+      if (!items.length) {
+        container.innerHTML = '<p style="margin:0;color:var(--muted);">Your recently viewed meals will appear here once you browse dish details.</p>';
+        return;
+      }
+      container.innerHTML = items.map(function(item) {
+        return '<article class="card" style="padding: 18px;">' +
+          '<h3 style="margin:0 0 8px;">' + (item.title || 'Meal') + '</h3>' +
+          '<p style="margin:0 0 8px; color: var(--muted);">Chef: ' + (item.chefName || item.chefEmail || 'Unknown') + '</p>' +
+          '<p style="margin:0 0 12px; color: var(--muted);">Viewed: ' + (item.viewedAt ? new Date(item.viewedAt).toLocaleString() : 'Recently') + '</p>' +
+          '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+            '<button type="button" onclick="window.location.href=\'food-detail.html?chef=' + encodeURIComponent(item.chefEmail || item.chefId || '') + '&cat=' + encodeURIComponent(item.categoryId || '') + '&item=' + encodeURIComponent(item.itemId || '') + '\'" style="background:#2563eb;color:white;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;">View again</button>' +
+            '<button type="button" onclick="reorderFavoriteFood(\'' + (item.orderId || '') + '\', \'' + (item.itemId || '') + '\')" style="background:#10b981;color:white;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;">Reorder</button>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+
+    function renderReorderHistory() {
+      const container = document.getElementById('reorder-history');
+      const orders = getCurrentUserOrders().slice(-4).reverse();
+      if (!orders.length) {
+        container.innerHTML = '<p style="margin:0;color:var(--muted);">You have no recent orders yet. Your reorder history will populate here after your first purchase.</p>';
+        return;
+      }
+      container.innerHTML = orders.map(function(order) {
+        const createdDate = order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'Unknown';
+        return '<article class="card" style="padding:18px;">' +
+          '<div style="display:grid; gap:10px;">' +
+            '<div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">' +
+              '<div>' +
+                '<h3 style="margin:0;">Order ' + order.orderId + '</h3>' +
+                '<p style="margin:4px 0 0; color: var(--muted);">' + createdDate + '</p>' +
+              '</div>' +
+              '<span style="background:#eef2ff; color:#1d4ed8; padding:8px 12px; border-radius:999px;">' + (order.status || 'Pending') + '</span>' +
+            '</div>' +
+            '<p style="margin:0 0 10px; color:var(--muted);">Chef: ' + (order.chefName || order.chefEmail || 'Unknown') + '</p>' +
+            '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+              '<button type="button" onclick="handleReorderFromHistory(\'' + order.orderId + '\')" style="background:#1d4ed8;color:white;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;">Reorder</button>' +
+              '<button type="button" onclick="window.location.href=\'order-confirmation.html?orderId=' + encodeURIComponent(order.orderId) + '\'" style="background:#6b7280;color:white;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;">Receipt</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+
+    function handleReorderFromHistory(orderId) {
+      const result = reorderOrder(orderId);
+      if (!result || result.success === false) {
+        alert('Unable to reorder from history: ' + (result && result.message ? result.message : 'Unknown error'));
+        return;
+      }
+      window.location.href = 'cart.html';
+    }
+
+    function reorderFavoriteFood(orderId, itemId) {
+      let item = null;
+      if (orderId) {
+        const order = getOrderById(orderId);
+        if (order && Array.isArray(order.items)) {
+          item = order.items.find(function(entry) { return entry.itemId === itemId; });
+        }
+      }
+      if (!item) {
+        const favorites = getCurrentUserFavoriteFoods();
+        item = favorites.find(function(entry) { return entry.itemId === itemId; });
+      }
+      if (!item) {
+        const viewed = getCurrentUserRecentlyViewedFoods();
+        item = viewed.find(function(entry) { return entry.itemId === itemId; });
+      }
+      if (!item) {
+        alert('Unable to reorder item.');
+        return;
+      }
+      const cartItem = {
+        chefEmail: item.chefEmail,
+        categoryId: item.categoryId,
+        itemId: item.itemId,
+        title: item.title,
+        price: item.price,
+        quantity: item.quantity || 1
+      };
+      const cart = getCart();
+      cart.push(cartItem);
+      saveCart(cart);
+      window.location.href = 'cart.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      renderFavoriteFoods();
+      renderFavoriteChefs();
+      renderRecentlyViewed();
+      renderReorderHistory();
+    });
+  </script>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z favorites for customer convenience and loyalty.</p>
+    </div>
+  </footer>
+</body>
+</html>
+
+
+
+

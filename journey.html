@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z User Journey</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>requireAuth();</script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+          </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">ktchn-z platform map</h1>
+          <p class="subtitle">A role-based map showing how customers and chefs move through the platform from signup to repeat use.</p>
+        </div>
+      </div>
+
+      <div class="grid cards-row">
+        <article class="card">
+          <div class="card-body">
+            <h2>Start here</h2>
+            <p>Begin with the right role: customer signup for ordering or chef signup for kitchen setup and pickup-first operations.</p>
+            <p><a href="signup.html">Choose your role</a> | <a href="journey.html">View the platform map</a></p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-body">
+            <h2>Manage here</h2>
+            <p>Return to the experience pages and key workflow pages for each role to continue the journey.</p>
+            <p><a href="customer-experience.html">Customer experience</a> | <a href="chef-experience.html">Chef experience</a></p>
+            <p><a href="search-results.html">Search</a> | <a href="cart.html">Cart</a> | <a href="orders.html">Orders</a> | <a href="chef-dashboard.html">Chef dashboard</a></p>
+            <p><a href="favorites.html">Favorites</a> | <a href="chef-profile.html">Chef profile</a></p>
+          </div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Customer platform map</h2>
+          <p>This flow shows the customer journey from account creation to pickup collection and repeat ordering.</p>
+          <ol style="padding-left: 18px; color: var(--muted);">
+            <li>Homepage ? choose customer path ? <strong>signup-customer.html</strong></li>
+            <li>Enter the customer experience page ? <strong>customer-experience.html</strong></li>
+            <li>Search kitchens and menus ? <strong>search-results.html</strong> / <strong>food-detail.html</strong></li>
+            <li>Add to cart, select a pickup slot, and checkout ? <strong>cart.html</strong></li>
+            <li>Track orders and collect meals ? <strong>orders.html</strong></li>
+            <li>Save favorites and reorder trusted kitchens ? <strong>favorites.html</strong></li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Chef platform map</h2>
+          <p>This flow shows the chef journey from kitchen setup and menu publishing to order fulfillment and growth.</p>
+          <ol style="padding-left: 18px; color: var(--muted);">
+            <li>Homepage ? choose chef path ? <strong>signup-chef.html</strong></li>
+            <li>Enter the chef experience page ? <strong>chef-experience.html</strong></li>
+            <li>Chef dashboard and profile management ? <strong>chef-dashboard.html</strong> / <strong>chef-profile.html</strong></li>
+            <li>Publish pickup-ready menus and manage availability</li>
+            <li>Accept orders, track preparation, and execute pickups ? <strong>orders.html</strong></li>
+            <li>Review feedback and refine menu offerings</li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Feature map by role</h2>
+          <div style="padding-left: 18px; color: var(--muted);">
+            <p><strong>Customer pages:</strong> signup-customer ? customer-experience ? search-results ? food-detail ? cart ? orders ? favorites</p>
+            <p><strong>Chef pages:</strong> signup-chef ? chef-experience ? chef-profile ? chef-dashboard ? orders</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Platform alignment</h2>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Role separation begins at the first signup decision.</li>
+            <li>Customer pages focus on discovery, pickup, and reorder ease.</li>
+            <li>Chef pages focus on kitchen operations, pickup scheduling, and order fulfillment.</li>
+            <li>Delivery is kept optional and chef-controlled, preserving pickup-first reliability.</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z user journey with separate customer and chef flows.</p>
+    </div>
+  </footer>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Checkout</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>requireRole('customer');</script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Checkout</h1>
+          <p class="subtitle">Confirm your items, pickup details, and payment to complete the order.</p>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Your order</h2>
+          <p>Review every menu item, chef, and price before placing your order.</p>
+          <div id="checkout-items" style="margin-top: 20px;"></div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Order summary</h2>
+          <div id="checkout-summary" style="margin-top: 20px;"></div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Payment and pickup</h2>
+          <form id="checkout-form" style="display: grid; gap: 14px; margin-top: 14px;">
+            <label style="display:block;">
+              Cardholder name
+              <input type="text" name="cardName" placeholder="Name on card" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label style="display:block;">
+              Card number
+              <input type="text" name="cardNumber" placeholder="1234 5678 9012 3456" required minlength="12" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px;">
+              <label style="display:block;">
+                Expiration
+                <input type="text" name="cardExpiry" placeholder="MM/YY" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+              <label style="display:block;">
+                CVC
+                <input type="text" name="cardCvc" placeholder="123" required minlength="3" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+              </label>
+            </div>
+            <label style="display:block;">
+              Pickup notes
+              <textarea name="pickupNotes" rows="3" placeholder="Optional pickup instructions or access details" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;"></textarea>
+            </label>
+            <button type="submit" style="background: var(--primary); color: white; border: none; padding: 14px 18px; border-radius: 8px; cursor: pointer; font-size: 14px;">Place order</button>
+          </form>
+          <div id="checkout-errors" style="display:none; margin-top: 18px; padding: 16px; background: #fff1f0; border: 1px solid #ffa39e; border-radius: 6px; color: #a8071a;"></div>
+          <div id="checkout-confirmation" style="display:none; margin-top: 18px; padding: 16px; background: #e6f7ff; border: 1px solid #91d5ff; border-radius: 6px; color: #0c5460;">
+            <p><strong>Your order is confirmed.</strong></p>
+            <p>Redirecting you to order history now...</p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z checkout page for secure, pickup-first ordering.</p>
+    </div>
+  </footer>
+
+  <script>
+    function parsePrice(price) {
+      const normalized = String(price || '').replace(/[^0-9.]/g, '');
+      const value = parseFloat(normalized);
+      return Number.isFinite(value) ? value : 0;
+    }
+
+    function formatPrice(value) {
+      return '$' + value.toFixed(2);
+    }
+
+    function renderCheckoutItems() {
+      const container = document.getElementById('checkout-items');
+      const items = getCart();
+      if (!container) {
+        return;
+      }
+      if (!items || !items.length) {
+        container.innerHTML = '<p style="color: var(--muted); margin: 0;">Your cart is empty. Add meals from a chef page before checking out.</p>';
+        document.getElementById('checkout-form').style.display = 'none';
+        renderCheckoutSummary([]);
+        return;
+      }
+      container.innerHTML = items.map(function(item, index) {
+        const qty = typeof item.quantity !== 'undefined' ? Number(item.quantity) : 1;
+        const lineTotal = formatPrice(parsePrice(item.price) * qty);
+        return '<article class="card" style="margin-top: 16px;">' +
+          '<div class="card-body" style="display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center;">' +
+            '<div>' +
+              '<h3 style="margin-top:0;">' + (item.title || 'Meal') + '</h3>' +
+              '<p style="margin:4px 0; color: var(--muted);">Chef: ' + (item.chefEmail || item.chefId || 'Unknown') + '</p>' +
+              '<p style="margin:0; font-weight:700;">' + formatPrice(parsePrice(item.price)) + ' × ' + qty + ' = ' + lineTotal + '</p>' +
+            '</div>' +
+            '<div style="text-align:right; color: var(--muted);">' +
+              '<p style="margin:0;">Qty: ' + qty + '</p>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+      renderCheckoutSummary(items);
+    }
+
+    function renderCheckoutSummary(items) {
+      const summary = document.getElementById('checkout-summary');
+      if (!summary) {
+        return;
+      }
+      if (!items || !items.length) {
+        summary.innerHTML = '';
+        return;
+      }
+      const subtotal = items.reduce(function(sum, item) {
+        const quantity = typeof item.quantity !== 'undefined' ? Number(item.quantity) : 1;
+        return sum + parsePrice(item.price) * quantity;
+      }, 0);
+      const tax = subtotal * 0.08;
+      const total = subtotal + tax;
+      summary.innerHTML = '<div style="padding: 18px; border: 1px solid rgba(0,0,0,0.08); border-radius: 12px; background: rgba(255,255,255,0.92);">' +
+        '<p style="margin:0 0 10px;">Subtotal: <strong>' + formatPrice(subtotal) + '</strong></p>' +
+        '<p style="margin:0 0 10px;">Estimated tax (8%): <strong>' + formatPrice(tax) + '</strong></p>' +
+        '<p style="margin:0; font-size:1.1rem;">Total: <strong>' + formatPrice(total) + '</strong></p>' +
+      '</div>';
+    }
+
+    document.getElementById('checkout-form').addEventListener('submit', function(event) {
+      event.preventDefault();
+      const form = this;
+      const errors = [];
+      const cardName = form.elements['cardName'].value.trim();
+      const cardNumber = form.elements['cardNumber'].value.trim().replace(/\s+/g, '');
+      const cardExpiry = form.elements['cardExpiry'].value.trim();
+      const cardCvc = form.elements['cardCvc'].value.trim();
+      const pickupNotes = form.elements['pickupNotes'].value.trim();
+      const errorBox = document.getElementById('checkout-errors');
+      errorBox.style.display = 'none';
+      errorBox.innerHTML = '';
+
+      if (!cardName) {
+        errors.push('Cardholder name is required.');
+      }
+      if (!cardNumber || cardNumber.length < 12) {
+        errors.push('A valid card number is required.');
+      }
+      if (!cardExpiry) {
+        errors.push('Card expiration is required.');
+      }
+      if (!cardCvc || cardCvc.length < 3) {
+        errors.push('A valid CVC is required.');
+      }
+
+      const cartItems = getCart();
+      if (!cartItems || !cartItems.length) {
+        errors.push('Your cart is empty. Add items before placing an order.');
+      }
+
+      if (errors.length) {
+        errorBox.innerHTML = '<strong>Please fix the following issues:</strong><ul style="margin-top: 8px; padding-left: 20px;">' + errors.map(function(msg) {
+          return '<li>' + msg + '</li>';
+        }).join('') + '</ul>';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      const currentUser = getCurrentUser();
+      const subtotal = cartItems.reduce(function(sum, item) {
+        return sum + parsePrice(item.price);
+      }, 0);
+      const tax = subtotal * 0.08;
+      const total = subtotal + tax;
+
+      const chefEmail = cartItems.length ? cartItems[0].chefEmail : '';
+      const chef = chefEmail ? getAccountByEmailAndRole(chefEmail, 'chef') : null;
+      const order = {
+        orderId: 'KT' + Date.now().toString(36).toUpperCase(),
+        customerEmail: currentUser.email,
+        customerName: currentUser.name || currentUser.email,
+        chefEmail: chefEmail,
+        chefName: chef ? chef.name || (chef.profile && chef.profile.nickname) || '' : '',
+        items: cartItems,
+        subtotal: subtotal,
+        tax: tax,
+        total: total,
+        paymentMethod: 'Card ending ' + cardNumber.slice(-4),
+        pickupNotes: pickupNotes,
+        createdAt: new Date().toISOString(),
+        status: 'Order Received',
+        statusHistory: [
+          {
+            status: 'Order Received',
+            note: 'Chef has received your order.',
+            createdAt: new Date().toISOString()
+          }
+        ]
+      };
+
+      addOrder(order);
+      saveCart([]);
+      renderCheckoutItems();
+      renderCheckoutSummary([]);
+      form.style.display = 'none';
+      document.getElementById('checkout-confirmation').style.display = 'block';
+      setTimeout(function() {
+        window.location.href = 'order-confirmation.html';
+      }, 1400);
+    });
+
+    document.addEventListener('DOMContentLoaded', renderCheckoutItems);
+  </script>
+</body>
+</html>

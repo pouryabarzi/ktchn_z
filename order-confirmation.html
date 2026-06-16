@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Order Confirmation</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body {
+      background: #f4f6fb;
+    }
+    .receipt-shell {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px 16px 36px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #1f2937;
+    }
+    .receipt-card {
+      background: white;
+      border: 1px solid rgba(31, 41, 55, 0.08);
+      border-radius: 14px;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+    .receipt-card--detail {
+      border-color: rgba(99, 102, 241, 0.15);
+    }
+    .receipt-section {
+      padding: 24px;
+    }
+    .receipt-hero {
+      margin: 0 0 16px;
+      color: #111827;
+    }
+    .receipt-hero small {
+      display: block;
+      margin-top: 10px;
+      color: #6b7280;
+      font-size: 0.96rem;
+      line-height: 1.6;
+    }
+    .receipt-meta {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      margin-bottom: 18px;
+    }
+    .receipt-meta-item {
+      padding: 16px;
+      border: 1px solid rgba(31, 41, 55, 0.08);
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+    .receipt-meta-item strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+    .receipt-items {
+      border-top: 1px solid rgba(31, 41, 55, 0.08);
+    }
+    .receipt-item {
+      padding: 18px 0;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.08);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .receipt-item strong {
+      color: #111827;
+    }
+    .receipt-summary {
+      padding: 18px;
+      background: #eef2ff;
+      border-radius: 12px;
+      margin-top: 18px;
+    }
+    .receipt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .receipt-actions .button {
+      min-width: 180px;
+    }
+    .print-hide {
+      display: inline-block;
+    }
+    @media print {
+      body {
+        background: white;
+        margin: 0;
+      }
+      header, footer, .print-hide {
+        display: none !important;
+      }
+      .receipt-shell {
+        padding: 0;
+        box-shadow: none;
+        max-width: 100%;
+      }
+      .receipt-card {
+        border: none;
+        box-shadow: none;
+      }
+      .receipt-section {
+        padding: 0;
+      }
+      .receipt-item {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>requireRole('customer');</script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container receipt-shell">
+    <section class="dashboard-panel receipt-card">
+      <div class="receipt-section">
+        <div class="receipt-hero">
+          <h1>Order confirmation</h1>
+          <small>Your order is confirmed and a printable receipt has been prepared for your records.</small>
+        </div>
+        <article class="receipt-card receipt-card--detail">
+          <div class="receipt-section">
+            <h2 style="margin-top:0;">Thanks for your order!</h2>
+            <p style="margin: 8px 0 16px; color: #6b7280;">A confirmation has been sent to your email address and your pickup details are ready.</p>
+            <div id="confirmation-content"></div>
+          </div>
+        </article>
+        <div class="receipt-actions print-hide" id="confirmation-actions" style="display:none;">
+          <a href="orders.html" class="button" style="background: var(--primary); color:#fff; text-decoration:none; padding: 12px 18px; border-radius:8px;">View order history</a>
+          <a href="index.html" class="button" style="border:1px solid #ccc; padding: 12px 18px; border-radius:8px; color: inherit; text-decoration:none;">Back to home</a>
+          <button id="print-page" class="button" style="background:#4f46e5;color:#fff;border:none;padding:12px 18px;border-radius:8px;cursor:pointer;">Print receipt</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z order confirmation page for customer checkout success.</p>
+    </div>
+  </footer>
+
+  <script>
+    function parsePrice(value) {
+      const normalized = String(value || '').replace(/[^0-9.]/g, '');
+      const numeric = parseFloat(normalized);
+      return Number.isFinite(numeric) ? numeric : 0;
+    }
+
+    function formatPrice(value) {
+      return '$' + parsePrice(value).toFixed(2);
+    }
+
+    function renderOrderItems(items) {
+      if (!items || !items.length) {
+        return '<p style="margin:0;color:var(--muted);">No items found for this order.</p>';
+      }
+      return items.map(function(item) {
+        return '<div style="padding: 12px 0; border-bottom: 1px solid rgba(0,0,0,0.05);">' +
+          '<p style="margin:0 0 4px; font-weight:700;">' + (item.title || 'Meal') + '</p>' +
+          '<p style="margin:0 0 4px; color: var(--muted);">Chef: ' + (item.chefId || 'Unknown') + '</p>' +
+          '<p style="margin:0;">Price: <strong>' + formatPrice(item.price) + '</strong></p>' +
+        '</div>';
+      }).join('');
+    }
+
+    function getQueryParam(name) {
+      const params = new URLSearchParams(window.location.search);
+      return params.get(name);
+    }
+
+    function renderConfirmation() {
+      const orderId = getQueryParam('orderId');
+      const order = orderId ? getOrderById(orderId) : getLastOrder();
+      const container = document.getElementById('confirmation-content');
+      const actions = document.getElementById('confirmation-actions');
+
+      if (!order || !order.orderId) {
+        container.innerHTML = '<p style="margin:0 0 16px; color: var(--muted);">We could not locate your order. Return to order history to continue.</p>' +
+          '<a href="orders.html" class="button" style="background: var(--primary); color:#fff; text-decoration:none; padding: 12px 18px; border-radius:8px;">Go to order history</a>';
+        return;
+      }
+
+      const createdDate = new Date(order.createdAt);
+      const formattedDate = createdDate.toLocaleString(undefined, { year:'numeric', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
+      const statusNote = order.statusHistory && order.statusHistory.length ? order.statusHistory[order.statusHistory.length - 1].note : 'Order status is being updated.';
+
+      container.innerHTML =
+        '<div style="padding: 18px; border: 1px solid rgba(0,0,0,0.08); border-radius: 12px; background: white;">' +
+          '<p style="margin:0 0 16px; color: #2f4f4f;"><strong>Order #: </strong>' + order.orderId + '</p>' +
+          '<p style="margin:0 0 8px;"><strong>Placed:</strong> ' + formattedDate + '</p>' +
+          '<p style="margin:0 0 8px;"><strong>Status:</strong> ' + (order.status || 'Processing') + '</p>' +
+          '<p style="margin:0 0 16px; color: var(--muted);">' + statusNote + '</p>' +
+          '<p style="margin:0 0 24px;"><strong>Billing email:</strong> ' + (order.customerEmail || 'Not available') + '</p>' +
+          '<div style="margin-bottom:18px;">' +
+            '<h3 style="margin:0 0 10px;">Order details</h3>' +
+            renderOrderItems(order.items) +
+          '</div>' +
+          '<div style="padding: 14px; background: #f3f7ff; border-radius: 10px; margin-bottom: 20px;">' +
+            '<p style="margin:0 0 6px; color: var(--muted);">Subtotal: <strong>' + formatPrice(order.subtotal) + '</strong></p>' +
+            '<p style="margin:0 0 6px; color: var(--muted);">Tax: <strong>' + formatPrice(order.tax) + '</strong></p>' +
+            '<p style="margin:0; font-size:1.1rem;">Total: <strong>' + formatPrice(order.total) + '</strong></p>' +
+          '</div>' +
+          '<div style="margin-bottom: 16px;">' +
+            '<p style="margin:0 0 4px; font-weight:700;">Payment</p>' +
+            '<p style="margin:0; color: var(--muted);">' + (order.paymentMethod || 'Card payment') + '</p>' +
+          '</div>' +
+          '<div>' +
+            '<p style="margin:0 0 4px; font-weight:700;">Pickup notes</p>' +
+            '<p style="margin:0; color: var(--muted);">' + (order.pickupNotes || 'No special instructions provided.') + '</p>' +
+          '</div>' +
+          '<p style="margin:24px 0 0; color: var(--muted);">If you need help, visit your order history or contact support through the platform.</p>' +
+        '</div>';
+
+      actions.style.display = 'flex';
+      const printButton = document.getElementById('print-page');
+      if (printButton) {
+        printButton.addEventListener('click', function() {
+          window.print();
+        });
+      }
+      setTimeout(function() {
+        window.print();
+      }, 500);
+    }
+
+    document.addEventListener('DOMContentLoaded', renderConfirmation);
+  </script>
+</body>
+</html>

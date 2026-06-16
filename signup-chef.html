@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Chef Sign Up</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="signup.html">Choose role</a>
+          <a href="signin-chef.html">Chef sign in</a>
+          <a href="signup.html">Sign up / Sign in</a>
+          </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app">
+  <main class="container">
+    <section>
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Sign up as a chef</h1>
+          <p class="subtitle">New chefs start here. If you already have a customer account with the same email, you can still create a separate chef account.</p>
+        </div>
+      </div>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Already have a chef account?</h2>
+          <p>Go to the chef sign in page and continue managing your kitchen.</p>
+          <p><a href="signin-chef.html">Chef sign in</a></p>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Chef path</h2>
+          <ul style="padding-left: 18px; color: var(--muted);">
+            <li>Register with your kitchen name, contact email, and location.</li>
+            <li>Set pickup hours, menu availability, and optional delivery settings.</li>
+            <li>Upload menu items with ingredients, pickup windows, and portion sizes.</li>
+            <li>Accept and manage incoming orders and hand off meals at pickup.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Finish registration</h2>
+          <p>Complete your chef profile by describing your kitchen, specialties, and pickup instructions.</p>
+          <div id="switch-account-message" style="display:none; margin-bottom: 16px; padding: 14px; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 6px; color: #1d4ed8;"></div>
+          <form id="chef-signup-form" style="display: grid; gap: 14px; margin-top: 14px;">
+            <label style="display:block;">
+              First name
+              <input type="text" name="firstName" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            <label style="display:block;">
+              Last name
+              <input type="text" name="lastName" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label style="display:block;">
+              Middle name (optional)
+              <input type="text" name="middleName" placeholder="Optional" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label style="display:block;">
+              Chef nickname
+              <input type="text" name="chefNickname" placeholder="Optional nickname or kitchen handle" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label style="display:block;">
+              Contact email
+              <input type="email" name="email" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label style="display:block;">
+              Password
+              <input id="chef-password" type="password" name="password" required minlength="8" placeholder="At least 8 chars, upper/lower, number" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label style="display:block;">
+              Confirm password
+              <input id="chef-confirm-password" type="password" name="confirmPassword" required minlength="8" style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <p id="chef-password-hint" style="margin: 0; color: #555; font-size: 13px;">Password must be at least 8 characters and include uppercase, lowercase, and a number.</p>
+            <label style="display:block;">
+              Location
+              <input type="text" name="location" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label style="display:block;">
+              Pickup hours
+              <input type="text" name="pickupHours" placeholder="e.g. 11am - 2pm" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            <label style="display:block;">
+              Date of birth
+              <input type="date" name="dateOfBirth" required style="width:100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 4px;" />
+            </label>
+            
+            <button type="submit" style="background: var(--primary); color: white; border: none; padding: 12px 20px; border-radius: 4px; cursor: pointer; font-size: 14px;">Complete Chef Sign Up</button>
+          </form>
+          <div id="chef-signup-errors" style="display:none; margin-top: 18px; padding: 16px; background: #fff1f0; border: 1px solid #ffa39e; border-radius: 6px; color: #a8071a;"></div>
+          <div id="chef-signup-confirmation" style="display:none; margin-top: 18px; padding: 16px; background: #e6f7ff; border: 1px solid #91d5ff; border-radius: 6px; color: #0c5460;">
+            <p><strong>Chef account created successfully.</strong></p>
+            <p>Redirecting you to profile setup next...</p>
+          </div>
+          <p style="margin-top: 18px;"><a href="signin-chef.html">Already have an account? Sign in</a></p>
+          <p>After signing up, you will be taken to the chef experience page.</p>
+          <p><a href="journey.html">See the chef journey map</a></p>
+          <p><a href="signup.html">Back to role selection</a></p>
+        </div>
+      </article>
+    </section>
+  </main>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z chef onboarding and pickup-first kitchen management.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('chef-signup-form').addEventListener('submit', function(event) {
+      event.preventDefault();
+      const form = this;
+      const errors = [];
+      const firstName = form.elements['firstName'].value.trim();
+      const lastName = form.elements['lastName'].value.trim();
+      const middleName = form.elements['middleName'].value.trim();
+      const chefNickname = form.elements['chefNickname'].value.trim();
+      const email = form.elements['email'].value.trim();
+      const password = form.elements['password'].value;
+      const confirmPassword = form.elements['confirmPassword'].value;
+      const location = form.elements['location'].value.trim();
+      const pickupHours = form.elements['pickupHours'].value.trim();
+      const dateOfBirth = form.elements['dateOfBirth'].value;
+      // verification document fields removed
+      const errorBox = document.getElementById('chef-signup-errors');
+
+      errorBox.style.display = 'none';
+      errorBox.innerHTML = '';
+
+      if (!firstName) {
+        errors.push('First name is required.');
+      }
+      if (!lastName) {
+        errors.push('Last name is required.');
+      }
+      if (!email) {
+        errors.push('Contact email is required.');
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errors.push('Contact email must be a valid email address.');
+      }
+      if (!password) {
+        errors.push('Password is required.');
+      } else if (password.length < 8) {
+        errors.push('Password must be at least 8 characters long.');
+      } else if (!(/[A-Z]/.test(password) && /[a-z]/.test(password) && /[0-9]/.test(password))) {
+        errors.push('Password must include uppercase, lowercase, and a number.');
+      }
+      if (password !== confirmPassword) {
+        errors.push('Password and confirmation must match.');
+      }
+      if (!location) {
+        errors.push('Location is required.');
+      }
+      if (!pickupHours) {
+        errors.push('Pickup hours are required.');
+      }
+      if (!dateOfBirth) {
+        errors.push('Date of birth is required for chef verification.');
+      } else {
+        const age = Math.max(0, new Date().getFullYear() - new Date(dateOfBirth).getFullYear());
+        if (age < 18) {
+          errors.push('Chefs must be at least 18 years old to register.');
+        }
+      }
+
+      if (errors.length) {
+        errorBox.innerHTML = '<strong>Please fix the following issues:</strong><ul style="margin-top: 8px; padding-left: 20px;">' + errors.map(function(message) {
+          return '<li>' + message + '</li>';
+        }).join('') + '</ul>';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      const fullName = [firstName, middleName, lastName].filter(Boolean).join(' ');
+      const displayName = chefNickname || fullName;
+
+      const result = registerUser({
+        role: 'chef',
+        email: email,
+        password: password,
+        name: displayName,
+        profile: {
+          firstName: firstName,
+          middleName: middleName,
+          lastName: lastName,
+          nickname: chefNickname,
+          location: location,
+          pickupHours: pickupHours,
+          dateOfBirth: dateOfBirth
+        }
+      });
+
+      if (!result.success) {
+        errorBox.innerHTML = '<strong>Account registration failed:</strong><p style="margin-top: 8px;">' + result.message + '</p>';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      document.getElementById('chef-signup-confirmation').style.display = 'block';
+      this.querySelector('button[type="submit"]').disabled = true;
+      setTimeout(function() {
+        window.location.href = 'chef-profile-setup.html';
+      }, 1800);
+    });
+
+    function updateChefPasswordHint() {
+      const password = document.getElementById('chef-password').value;
+      const confirmPassword = document.getElementById('chef-confirm-password').value;
+      const hint = document.getElementById('chef-password-hint');
+      const strong = /[A-Z]/.test(password) && /[a-z]/.test(password) && /[0-9]/.test(password) && password.length >= 8;
+      if (!password) {
+        hint.textContent = 'Password must be at least 8 characters and include uppercase, lowercase, and a number.';
+      } else if (!strong) {
+        hint.textContent = 'Weak password: add uppercase, lowercase, and a number.';
+      } else if (confirmPassword && password !== confirmPassword) {
+        hint.textContent = 'Passwords do not match yet.';
+      } else {
+        hint.textContent = 'Strong password. Passwords match.';
+      }
+      hint.style.color = strong ? (password === confirmPassword || !confirmPassword ? '#099' : '#d97706') : '#a8071a';
+    }
+
+    document.getElementById('chef-password').addEventListener('input', updateChefPasswordHint);
+    document.getElementById('chef-confirm-password').addEventListener('input', updateChefPasswordHint);
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const params = new URLSearchParams(window.location.search);
+      const email = params.get('email');
+      const isSwitch = params.get('switch') === 'true';
+      const currentAccount = getCurrentUserAccount();
+      if (email) {
+        const emailInput = document.querySelector('[name=email]');
+        if (emailInput) {
+          emailInput.value = email;
+          if (isSwitch) {
+            emailInput.disabled = true;
+            const form = emailInput.closest('form');
+            const hiddenEmail = document.createElement('input');
+            hiddenEmail.type = 'hidden';
+            hiddenEmail.name = 'email';
+            hiddenEmail.value = email;
+            form.appendChild(hiddenEmail);
+
+            const passwordInput = document.getElementById('chef-password');
+            const confirmPasswordInput = document.getElementById('chef-confirm-password');
+            if (passwordInput && confirmPasswordInput && currentAccount && currentAccount.password) {
+              const passwordLabel = passwordInput.closest('label');
+              const confirmLabel = confirmPasswordInput.closest('label');
+              if (passwordLabel) {
+                passwordLabel.style.display = 'none';
+              }
+              if (confirmLabel) {
+                confirmLabel.style.display = 'none';
+              }
+              passwordInput.required = false;
+              confirmPasswordInput.required = false;
+              passwordInput.value = currentAccount.password;
+              confirmPasswordInput.value = currentAccount.password;
+
+              const hiddenPassword = document.createElement('input');
+              hiddenPassword.type = 'hidden';
+              hiddenPassword.name = 'password';
+              hiddenPassword.value = currentAccount.password;
+              form.appendChild(hiddenPassword);
+
+              const hiddenConfirmPassword = document.createElement('input');
+              hiddenConfirmPassword.type = 'hidden';
+              hiddenConfirmPassword.name = 'confirmPassword';
+              hiddenConfirmPassword.value = currentAccount.password;
+              form.appendChild(hiddenConfirmPassword);
+            }
+
+            const message = document.getElementById('switch-account-message');
+            if (message) {
+              message.textContent = 'Switching this account to chef mode. Complete the chef registration to finish onboarding.';
+              message.style.display = 'block';
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Customer Experience</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>requireRole('customer'); redirectToRoleSetupIfIncomplete('customer');</script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+          </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Discover local meals</h1>
+          <p class="subtitle">Browse featured dishes, find nearby chefs on the map, and open chef pages to add fresh meals to your cart.</p>
+        </div>
+        <div style="display: grid; gap: 12px; align-items: end; text-align: right;">
+          <span class="badge">Main platform</span>
+          <button type="button" onclick="switchAccountToRole('chef')" style="background: #1d4ed8; color: white; border: none; padding: 10px 16px; border-radius: 999px; cursor: pointer; font-size: 14px;">Switch to chef mode</button>
+        </div>
+      </div>
+
+      <div class="hero">
+        <div class="hero-copy">
+          <h2 id="customer-welcome-heading">Discover meals for your day</h2>
+          <p class="subtitle">What would you like to eat today?</p>
+          <div style="margin: 20px 0; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+            <input id="customer-home-search" type="search" placeholder="Search food names or chefs" style="flex:1; min-width:220px; padding:12px 14px; border:1px solid #ccc; border-radius:999px;" />
+            <button type="button" id="customer-home-search-btn" style="background: var(--primary); color:white; border:none; padding:12px 18px; border-radius:999px; cursor:pointer;">Search</button>
+          </div>
+          <div class="hero-actions">
+            <a href="search-results.html">Browse full search</a>
+            <a href="cart.html">View cart</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="slider" id="featured-slider"></div>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Map of nearby chefs</h2>
+          <p>Click a chef icon to view their chef page, menu, and pickup details.</p>
+          <div class="map-frame" id="chef-map"></div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Your favorite chefs</h2>
+          <p>These are the chefs you’ve marked as favorites. Tap a chef icon to open their profile.</p>
+          <div id="favorite-chef-list" class="favorite-chefs" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 16px; margin-top: 16px;"></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-body">
+          <h2>Chef shortlist</h2>
+          <p>Tap a chef card to open the chef page and browse their menu.</p>
+          <div id="chef-list" class="grid cards-row" style="margin-top: 16px;"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const featuredItems = [
+      {
+        title: 'Spiced chickpea bowl',
+        chef: 'Chef Maya',
+        image: 'https://images.unsplash.com/photo-1512058564366-c9e6cbdfbd6a?auto=format&fit=crop&w=900&q=80',
+        description: 'Warm chickpeas, roasted veggies, and tahini drizzle in a bright bowl.',
+        price: '$14',
+        chefId: 'maya'
+      },
+      {
+        title: 'Herb roasted chicken',
+        chef: 'Chef Marco',
+        image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80',
+        description: 'Tender chicken with rosemary, garlic, and seasonal roasted root vegetables.',
+        price: '$18',
+        chefId: 'marco'
+      },
+      {
+        title: 'Vegan breakfast stack',
+        chef: 'Chef Alia',
+        image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80',
+        description: 'Plant-based pancakes, berry compote, and almond cream for an easy pickup feast.',
+        price: '$12',
+        chefId: 'alia'
+      }
+    ];
+
+    const chefData = [
+      {
+        id: 'maya',
+        name: 'Chef Maya',
+        firstName: 'Maya',
+        lastName: 'Lee',
+        nickname: 'Chef Maya',
+        kitchen: 'Casa Maya',
+        location: 'Maple Street',
+        coordinates: { top: '22%', left: '31%' },
+        bio: 'Maya cooks seasonal vegetarian meals with bold spices and local produce.',
+        specialties: 'Vegetarian, bowls, Mediterranean',
+        image: 'https://images.unsplash.com/photo-1524978007035-d9792e7202b8?auto=format&fit=crop&w=400&q=80',
+        menu: [
+          { id: 'm1', title: 'Spiced chickpea bowl', price: '$14', description: 'Roasted chickpeas, greens, and lemon tahini dressing.' },
+          { id: 'm2', title: 'Mushroom shawarma wrap', price: '$13', description: 'Savory mushroom strips with pickled onions and tahini sauce.' }
+        ]
+      },
+      {
+        id: 'marco',
+        name: 'Chef Marco',
+        firstName: 'Marco',
+        lastName: 'Rossi',
+        nickname: 'Chef Marco',
+        kitchen: 'Marco’s Kitchen',
+        location: 'Harbor Lane',
+        coordinates: { top: '55%', left: '62%' },
+        bio: 'Marco brings Italian comfort to pickup with herby roasted proteins and soulful sides.',
+        specialties: 'Italian, roasted plates, comfort food',
+        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80',
+        menu: [
+          { id: 'm3', title: 'Herb roasted chicken', price: '$18', description: 'Juicy chicken paired with roasted seasonal vegetables.' },
+          { id: 'm4', title: 'Pasta al limone', price: '$16', description: 'Creamy lemon pasta with basil and parmesan.' }
+        ]
+      },
+      {
+        id: 'alia',
+        name: 'Chef Alia',
+        firstName: 'Alia',
+        lastName: 'Green',
+        nickname: 'Chef Alia',
+        kitchen: 'Alia’s Table',
+        location: 'Willow Avenue',
+        bio: 'Alia creates vegan breakfast and brunch items that are both vibrant and satisfying.',
+        specialties: 'Vegan, brunch, desserts',
+        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80',
+        coordinates: { top: '42%', left: '18%' },
+        menu: [
+          { id: 'm5', title: 'Vegan breakfast stack', price: '$12', description: 'Fluffy pancakes topped with berry compote and nut butter.' },
+          { id: 'm6', title: 'Tofu scramble wrap', price: '$11', description: 'Herb tofu, roasted peppers and avocado in a warm wrap.' }
+        ]
+      }
+    ];
+
+    let slideIndex = 0;
+
+    function renderSlider() {
+      const slider = document.getElementById('featured-slider');
+      slider.innerHTML = featuredItems.map(function(item, index) {
+        const chef = chefData.find(function(chefItem) { return chefItem.id === item.chefId; }) || {};
+        const chefLabel = chef.nickname || [chef.firstName, chef.lastName].filter(Boolean).join(' ');
+        return '<article class="live-card slide-card' + (index === 0 ? ' active' : '') + '">' +
+          '<div class="card-image"><img src="' + item.image + '" alt="' + item.title + '"></div>' +
+          '<div class="card-body">' +
+          '<h3>' + item.title + '</h3>' +
+          '<p style="margin: 12px 0 8px; color: var(--muted);">' + item.description + '</p>' +
+          '<p><strong>' + item.price + '</strong> · ' + chefLabel + '</p>' +
+          '<button type="button" onclick="window.location.href=\'chef-profile.html?chef=' + item.chefId + '\'" style="margin-top: 12px;">View chef</button>' +
+          '</div>' +
+          '</article>';
+      }).join('');
+    }
+
+    function showSlide(index) {
+      const slides = document.querySelectorAll('#featured-slider .slide-card');
+      slides.forEach(function(slide, idx) {
+        slide.style.display = idx === index ? 'block' : 'none';
+      });
+    }
+
+    function advanceSlide() {
+      slideIndex = (slideIndex + 1) % featuredItems.length;
+      showSlide(slideIndex);
+    }
+
+    function renderMap() {
+      const map = document.getElementById('chef-map');
+      map.innerHTML = chefData.map(function(chef) {
+        const displayName = chef.nickname || [chef.firstName, chef.lastName].filter(Boolean).join(' ');
+        return '<button class="map-pin" style="top: ' + chef.coordinates.top + '; left: ' + chef.coordinates.left + ';" onclick="window.location.href=\'chef-profile.html?chef=' + chef.id + '\'">' +
+          '<span>' + displayName + '</span>' +
+          '</button>';
+      }).join('');
+    }
+
+    function renderFavoriteChefs() {
+      const container = document.getElementById('favorite-chef-list');
+      const favoriteIds = getCurrentUserFavoriteChefs();
+      if (!favoriteIds.length) {
+        container.innerHTML = '<p style="color: var(--muted); margin: 0;">You have no favorite chefs yet. Mark chefs as favorites and they will appear here.</p>';
+        return;
+      }
+      container.innerHTML = favoriteIds.map(function(id) {
+        const chef = chefData.find(function(item) { return item.id === id; });
+        if (!chef) {
+          return '';
+        }
+        const displayName = [chef.firstName, chef.lastName].filter(Boolean).join(' ');
+        const nicknameLine = chef.nickname ? '<p style="margin: 6px 0 0; color: var(--muted); font-size: 0.92rem;">' + chef.nickname + '</p>' : '';
+        const initial = chef.nickname ? chef.nickname.charAt(0) : (displayName.charAt(0) || '?');
+        return '<a href="chef-profile.html?chef=' + chef.id + '" class="favorite-chef-card" style="display: block; padding: 18px; border-radius: 16px; background: rgba(255,255,255,0.96); text-align: center; text-decoration: none; color: inherit; box-shadow: 0 2px 10px rgba(0,0,0,0.06);">' +
+          '<div style="width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; background: #f3f4f6; display: grid; place-items: center; font-weight: 700; font-size: 24px;">' + initial + '</div>' +
+          '<h3 style="margin: 0; font-size: 1rem;">' + displayName + '</h3>' +
+          nicknameLine +
+          '</a>';
+      }).join('');
+    }
+
+    function renderChefList() {
+      const list = document.getElementById('chef-list');
+      const favoriteIds = getCurrentUserFavoriteChefs();
+      list.innerHTML = chefData.map(function(chef) {
+        const displayName = [chef.firstName, chef.lastName].filter(Boolean).join(' ');
+        const isFavorite = favoriteIds.includes(chef.id);
+        const favoriteBadge = isFavorite ? '<div style="margin: 10px 0 0; color: #f59e0b; font-weight: 700;">★ Favorite chef</div>' : '';
+        const nicknameLine = chef.nickname ? '<p style="margin: 8px 0 0; color: var(--muted);"><strong>Nickname:</strong> ' + chef.nickname + '</p>' : '';
+        return '<article class="card" onclick="window.location.href=\'chef-profile.html?chef=' + chef.id + '\'" style="cursor: pointer;">' +
+          '<div class="card-body">' +
+          '<h3>' + displayName + '</h3>' +
+          '<p style="color: var(--muted);">' + chef.kitchen + ' · ' + chef.location + '</p>' +
+          favoriteBadge +
+          nicknameLine +
+          '<p style="margin: 12px 0 0; color: var(--muted);">' + chef.bio + '</p>' +
+          '</div>' +
+          '</article>';
+      }).join('');
+    }
+
+    function getTimeBasedGreeting() {
+      const hour = new Date().getHours();
+      if (hour < 12) return 'Good morning';
+      if (hour < 18) return 'Good afternoon';
+      return 'Good evening';
+    }
+
+    function handleCustomerHomeSearch() {
+      const input = document.getElementById('customer-home-search');
+      if (!input) return;
+      const query = input.value.trim();
+      if (!query) {
+        window.location.href = 'search-results.html';
+        return;
+      }
+      window.location.href = 'search-results.html?q=' + encodeURIComponent(query);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      renderSlider();
+      renderMap();
+      renderFavoriteChefs();
+      renderChefList();
+      showSlide(slideIndex);
+      setInterval(advanceSlide, 5000);
+
+      const welcome = document.getElementById('customer-welcome-heading');
+      const user = getCurrentUser();
+      if (welcome) {
+        welcome.textContent = getTimeBasedGreeting() + (user && user.name ? ', ' + user.name.split(' ')[0] : '') + '!';
+      }
+      const searchInput = document.getElementById('customer-home-search');
+      const searchButton = document.getElementById('customer-home-search-btn');
+      if (searchButton) {
+        searchButton.addEventListener('click', handleCustomerHomeSearch);
+      }
+      if (searchInput) {
+        searchInput.addEventListener('keypress', function(event) {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            handleCustomerHomeSearch();
+          }
+        });
+      }
+    });
+  </script>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z customer experience page for meal discovery and ordering.</p>
+    </div>
+  </footer>
+</body>
+</html>
+
+
+
+

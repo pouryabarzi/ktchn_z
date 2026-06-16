@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ktchn-z Chef Profile</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="auth.js"></script>
+</head>
+<body>
+  <script>requireAuth();</script>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="index.html">
+          <span>k</span>
+          ktchn-z
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="search-results.html">Search</a>
+          <a href="customer-experience.html">Customer</a>
+          <a href="chef-experience.html">Chef</a>
+          <a href="journey.html">Journey</a>
+          <a href="admin.html">Admin</a>
+          <a href="signup.html">Sign up / Sign in</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard-panel">
+      <div class="section-head" style="display: grid; gap: 12px;">
+        <div>
+          <h1 class="page-title" id="chef-page-title">Chef profile</h1>
+          <p class="subtitle" id="chef-page-subtitle">A chef page that highlights the kitchen, chef photo, and menu for customers to order.</p>
+        </div>
+        <button type="button" onclick="switchAccountToRole('customer')" style="background: #1d4ed8; color: white; border: none; padding: 10px 16px; border-radius: 999px; cursor: pointer; font-size: 14px; justify-self: end;">Switch to customer account</button>
+      </div>
+
+      <article class="card" style="padding: 0; overflow: hidden;">
+        <div class="chef-detail-grid" style="display: grid; grid-template-columns: 1.8fr 1fr; gap: 24px; padding: 24px;">
+          <div class="chef-bio">
+            <span class="badge">Chef profile</span>
+            <div style="margin-top: 18px; display: grid; gap: 10px;">
+              <p><strong>First name:</strong> <span id="chef-first-name"></span></p>
+              <p><strong>Last name:</strong> <span id="chef-last-name"></span></p>
+              <p id="chef-nickname-line"><strong>Chef nickname:</strong> <span id="chef-nickname"></span></p>
+            </div>
+            <p id="chef-description" style="margin-top: 14px; color: var(--muted);">Chef bio and kitchen story will appear here for customers to learn more about the chef.</p>
+            <div id="chef-favorite-action" style="margin-top: 18px;"></div>
+            <div style="margin-top: 18px; display: grid; gap: 14px;">
+              <p><strong>Kitchen:</strong> <span id="chef-kitchen"></span></p>
+              <p><strong>Location:</strong> <span id="chef-location"></span></p>
+              <p><strong>Specialties:</strong> <span id="chef-specialties"></span></p>
+              <p id="chef-pickup"></p>
+            </div>
+          </div>
+          <div class="chef-photo-wrap" style="display: flex; justify-content: flex-end; align-items: start;">
+            <img id="chef-photo" src="https://via.placeholder.com/260x260?text=Chef" alt="Chef photo" style="width: 100%; max-width: 300px; height: auto; border-radius: 24px; object-fit: cover; border: 1px solid rgba(255,255,255,0.12);" />
+          </div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top: 20px;">
+        <div class="card-body">
+          <h2>Chef menu</h2>
+          <p>Choose any dish below and add it to your cart directly from the chef page.</p>
+          <div id="chef-menu" style="display: grid; gap: 18px; margin-top: 18px;"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>ktchn-z chef page for customers to browse meals and add items to their cart.</p>
+    </div>
+  </footer>
+
+  <script>
+    const chefData = [
+      {
+        id: 'maya',
+        firstName: 'Maya',
+        lastName: 'Lee',
+        nickname: 'Chef Maya',
+        kitchen: 'Casa Maya',
+        location: 'Maple Street',
+        bio: 'Maya cooks seasonal vegetarian meals with bold spices and fresh local produce.',
+        specialties: 'Vegetarian, bowls, Mediterranean',
+        image: 'https://images.unsplash.com/photo-1524978007035-d9792e7202b8?auto=format&fit=crop&w=500&q=80',
+        pickupDetails: 'Pickup available curbside between 12pm and 3pm.',
+        menu: [
+          { id: 'm1', title: 'Spiced chickpea bowl', price: '$14', description: 'Roasted chickpeas, greens, and lemon tahini dressing.' },
+          { id: 'm2', title: 'Mushroom shawarma wrap', price: '$13', description: 'Savory mushroom strips with pickled onions and tahini sauce.' }
+        ]
+      },
+      {
+        id: 'marco',
+        firstName: 'Marco',
+        lastName: 'Rossi',
+        nickname: 'Chef Marco',
+        kitchen: 'Marco’s Kitchen',
+        location: 'Harbor Lane',
+        bio: 'Marco brings Italian comfort to pickup with herby roasted proteins and soulful sides.',
+        specialties: 'Italian, roasted plates, comfort food',
+        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=500&q=80',
+        pickupDetails: 'Order by 1pm for same-day pickup after 4pm.',
+        menu: [
+          { id: 'm3', title: 'Herb roasted chicken', price: '$18', description: 'Juicy chicken paired with roasted seasonal vegetables.' },
+          { id: 'm4', title: 'Pasta al limone', price: '$16', description: 'Creamy lemon pasta with basil and parmesan.' }
+        ]
+      },
+      {
+        id: 'alia',
+        firstName: 'Alia',
+        lastName: 'Green',
+        nickname: 'Chef Alia',
+        kitchen: 'Alia’s Table',
+        location: 'Willow Avenue',
+        bio: 'Alia creates vegan breakfast and brunch items that are both vibrant and satisfying.',
+        specialties: 'Vegan, brunch, desserts',
+        image: 'https://images.unsplash.com/photo-1512058564366-c9e6cbdfbd6a?auto=format&fit=crop&w=500&q=80',
+        pickupDetails: 'Pickup available from 9am to 1pm daily.',
+        menu: [
+          { id: 'm5', title: 'Vegan breakfast stack', price: '$12', description: 'Fluffy pancakes topped with berry compote and nut butter.' },
+          { id: 'm6', title: 'Tofu scramble wrap', price: '$11', description: 'Herb tofu, roasted peppers and avocado in a warm wrap.' }
+        ]
+      }
+    ];
+
+    function getQueryParam(name) {
+      const params = new URLSearchParams(window.location.search);
+      return params.get(name);
+    }
+
+    function formatPrice(value) {
+      const normalized = String(value || '').replace(/[^0-9.]/g, '');
+      const parsed = parseFloat(normalized);
+      return '$' + (Number.isFinite(parsed) ? parsed.toFixed(2) : '0.00');
+    }
+
+    function getChefByEmail(email) {
+      return email ? getAccountByEmailAndRole(email, 'chef') : null;
+    }
+
+    function renderChefProfile() {
+      const chefEmail = getQueryParam('chef');
+      const chef = getChefByEmail(chefEmail) || getApprovedChefs()[0];
+      const menuContainer = document.getElementById('chef-menu');
+      if (!chef || !chef.profile) {
+        document.getElementById('chef-page-title').textContent = 'Chef not found';
+        document.getElementById('chef-page-subtitle').textContent = 'The chef you requested could not be found or is not available yet.';
+        if (menuContainer) {
+          menuContainer.innerHTML = '<p style="margin:0;color:var(--muted);">No chef profile is available. Try another chef from search or return to the homepage.</p>';
+        }
+        return;
+      }
+      const firstName = chef.profile.firstName || '';
+      const lastName = chef.profile.lastName || '';
+      const nickname = chef.profile.nickname || '';
+      const title = chef.name || [firstName, lastName].filter(Boolean).join(' ');
+      if (chef.profile.approvalStatus && chef.profile.approvalStatus !== 'Approved') {
+        document.getElementById('chef-page-subtitle').textContent = 'This chef is currently ' + chef.profile.approvalStatus.toLowerCase() + ' and may not be available for orders yet.';
+      }
+      document.getElementById('chef-first-name').textContent = firstName;
+      document.getElementById('chef-last-name').textContent = lastName;
+      const nicknameLine = document.getElementById('chef-nickname-line');
+      if (nickname) {
+        document.getElementById('chef-nickname').textContent = nickname;
+        nicknameLine.style.display = 'block';
+      } else {
+        nicknameLine.style.display = 'none';
+      }
+      document.getElementById('chef-description').textContent = chef.profile.bio || 'This chef has not yet added a personal kitchen story.';
+      document.getElementById('chef-kitchen').textContent = title || 'Chef kitchen';
+      document.getElementById('chef-location').textContent = chef.profile.location || 'Location not provided';
+      document.getElementById('chef-specialties').textContent = chef.profile.specialties || 'Specialties not provided';
+      document.getElementById('chef-pickup').textContent = chef.profile.pickupInstructions || 'Pickup details are not yet published.';
+
+      const photoElement = document.getElementById('chef-photo');
+      if (chef.profile.photoDataUrl) {
+        photoElement.src = chef.profile.photoDataUrl;
+      } else if (chef.profile.photoUrl) {
+        photoElement.src = chef.profile.photoUrl;
+      } else {
+        photoElement.src = 'https://via.placeholder.com/260x260?text=Chef';
+      }
+
+      const menuList = Array.isArray(chef.profile.menu) ? chef.profile.menu : [];
+      if (!menuList.length) {
+        menuContainer.innerHTML = '<p style="margin:0;color:var(--muted);">This chef has not added any dishes yet. Check back later for new menu items.</p>';
+        return;
+      }
+
+      menuContainer.innerHTML = '';
+      menuList.forEach(function(category) {
+        const section = document.createElement('section');
+        section.style.marginBottom = '24px';
+
+        const heading = document.createElement('h3');
+        heading.style.marginBottom = '14px';
+        heading.textContent = category.name || 'Menu category';
+        section.appendChild(heading);
+
+        const categoryItems = Array.isArray(category.items) ? category.items : [];
+        if (!categoryItems.length) {
+          const emptyMessage = document.createElement('p');
+          emptyMessage.style.margin = '0';
+          emptyMessage.style.color = 'var(--muted)';
+          emptyMessage.textContent = 'No dishes have been added in this category yet.';
+          section.appendChild(emptyMessage);
+        } else {
+          categoryItems.forEach(function(item) {
+            const availableQty = typeof item.quantity !== 'undefined' ? Number(item.quantity) : 0;
+            const card = document.createElement('article');
+            card.className = 'card';
+            card.style.padding = '18px';
+
+            const body = document.createElement('div');
+            body.className = 'card-body';
+
+            const titleElement = document.createElement('h3');
+            titleElement.style.marginTop = '0';
+            titleElement.textContent = item.title || 'Dish';
+            body.appendChild(titleElement);
+
+            if (Array.isArray(item.photoUrls) && item.photoUrls.length) {
+              const photoRow = document.createElement('div');
+              photoRow.style.display = 'flex';
+              photoRow.style.gap = '10px';
+              photoRow.style.flexWrap = 'wrap';
+              photoRow.style.marginBottom = '14px';
+              item.photoUrls.slice(0, 5).forEach(function(url) {
+                const image = document.createElement('img');
+                image.src = url;
+                image.alt = 'Dish photo';
+                image.style.width = '100px';
+                image.style.height = '80px';
+                image.style.objectFit = 'cover';
+                image.style.borderRadius = '12px';
+                image.style.border = '1px solid rgba(0,0,0,0.08)';
+                photoRow.appendChild(image);
+              });
+              body.appendChild(photoRow);
+            }
+
+            const description = document.createElement('p');
+            description.style.margin = '10px 0';
+            description.style.color = 'var(--muted)';
+            description.textContent = item.description || 'No dish description available.';
+            body.appendChild(description);
+
+            const detailFields = [
+              { label: 'Ingredients', value: item.ingredients },
+              { label: 'Temperature', value: item.temperature },
+              { label: 'Calories', value: item.calories },
+              { label: 'Available', value: availableQty > 0 ? availableQty : 'Sold out' },
+              { label: 'Gluten free', value: item.glutenFree ? 'Yes' : 'No' }
+            ];
+            detailFields.forEach(function(field) {
+              const fieldLine = document.createElement('p');
+              fieldLine.style.margin = '6px 0';
+              fieldLine.style.color = 'var(--muted)';
+              fieldLine.innerHTML = '<strong>' + field.label + ':</strong> ' + (field.value || 'Not specified');
+              body.appendChild(fieldLine);
+            });
+
+            const actionRow = document.createElement('div');
+            actionRow.style.display = 'flex';
+            actionRow.style.flexWrap = 'wrap';
+            actionRow.style.gap = '12px';
+            actionRow.style.alignItems = 'center';
+            actionRow.style.justifyContent = 'space-between';
+
+            const priceLabel = document.createElement('span');
+            priceLabel.style.fontWeight = '700';
+            priceLabel.textContent = item.price ? formatPrice(item.price) : 'Price unavailable';
+            actionRow.appendChild(priceLabel);
+
+            const buttons = document.createElement('div');
+            buttons.style.display = 'flex';
+            buttons.style.gap = '10px';
+            buttons.style.flexWrap = 'wrap';
+            buttons.style.alignItems = 'center';
+
+            const addButton = document.createElement('button');
+            addButton.type = 'button';
+            addButton.textContent = availableQty > 0 ? 'Add to cart' : 'Sold out';
+            addButton.disabled = availableQty <= 0;
+            addButton.style.background = 'var(--primary)';
+            addButton.style.color = 'white';
+            addButton.style.border = 'none';
+            addButton.style.padding = '10px 14px';
+            addButton.style.borderRadius = '8px';
+            addButton.style.cursor = 'pointer';
+            addButton.onclick = function() {
+              handleAddToCart(chef.email, category.id, item.id, item.title, item.price);
+            };
+            buttons.appendChild(addButton);
+
+            const detailsLink = document.createElement('a');
+            detailsLink.href = 'food-detail.html?chef=' + encodeURIComponent(chef.email) + '&cat=' + encodeURIComponent(category.id) + '&item=' + encodeURIComponent(item.id);
+            detailsLink.textContent = 'View details';
+            detailsLink.style.textDecoration = 'none';
+            detailsLink.style.color = 'inherit';
+            detailsLink.style.padding = '10px 14px';
+            detailsLink.style.border = '1px solid rgba(0,0,0,0.08)';
+            detailsLink.style.borderRadius = '8px';
+            buttons.appendChild(detailsLink);
+
+            actionRow.appendChild(buttons);
+            body.appendChild(actionRow);
+            card.appendChild(body);
+            section.appendChild(card);
+          });
+        }
+        menuContainer.appendChild(section);
+      });
+
+      updateChefFavoriteAction(chef.email);
+    }
+    function handleAddToCart(chefId, categoryId, itemId, itemTitle, itemPrice) {
+      const item = {
+        chefEmail: chefId,
+        categoryId: categoryId,
+        itemId: itemId,
+        title: itemTitle,
+        price: itemPrice,
+        quantity: 1,
+        addedAt: new Date().toISOString()
+      };
+      const result = addToCart(item);
+      if (!result || result.success === false) {
+        alert('Unable to add to cart: ' + (result && result.message ? result.message : 'unknown error'));
+        return;
+      }
+      alert(itemTitle + ' added to cart');
+    }
+
+    function updateChefFavoriteAction(chefId) {
+      const favoriteButton = document.getElementById('chef-favorite-action');
+      const favorites = getCurrentUserFavoriteChefs();
+      const isFavorite = favorites.includes(chefId);
+      if (!favoriteButton) {
+        return;
+      }
+      favoriteButton.innerHTML = '<button type="button" style="background: ' + (isFavorite ? '#f59e0b' : '#2563eb') + '; color: white; border: none; padding: 12px 18px; border-radius: 8px; cursor: pointer;">' +
+        (isFavorite ? 'Remove from favorites' : 'Add to favorites') + '</button>';
+      favoriteButton.querySelector('button').onclick = function(event) {
+        event.preventDefault();
+        const updatedFavorites = isFavorite ? favorites.filter(function(id) { return id !== chefId; }) : favorites.concat([chefId]);
+        setCurrentUserFavoriteChefs(updatedFavorites);
+        updateChefFavoriteAction(chefId);
+      };
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      renderChefProfile();
+    });
+  </script>
+</body>
+</html>
+
+
+
+
